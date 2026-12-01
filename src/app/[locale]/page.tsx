@@ -1,22 +1,11 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { setRequestLocale } from "next-intl/server";
 
+import { AboutPage } from "@/components/pages/about-page";
 import { toAppLocale } from "@/i18n/locale-param";
 
-// Placeholder About page. Phase 4 builds the design, Phase 5 the content.
-export default async function AboutPage({
+export default async function AboutRoute({
   params,
 }: PageProps<"/[locale]">): Promise<React.JSX.Element> {
-  const locale = toAppLocale((await params).locale);
-  setRequestLocale(locale);
-  const t = await getTranslations("Metadata");
-
-  return (
-    <main
-      id="main"
-      className="mx-auto max-w-2xl p-6"
-    >
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <p>{t("description")}</p>
-    </main>
-  );
+  setRequestLocale(toAppLocale((await params).locale));
+  return <AboutPage />;
 }

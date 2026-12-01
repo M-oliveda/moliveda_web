@@ -18,11 +18,61 @@
     "label": "Thème",
     "light": "Clair",
     "dark": "Sombre",
-    "system": "Système"
+    "system": "Système",
+    "toggle": "Basculer entre le thème clair et le thème sombre"
   },
   "notFound": {
     "title": "Page introuvable",
     "description": "La page que vous cherchez n’existe pas ou a été déplacée.",
     "home": "Aller à la page d’accueil"
+  },
+  "profile": {
+    "name": "Mauricio Oliveda",
+    "initials": "MO",
+    "photoAlt": "Photo de Mauricio Oliveda",
+    "title": "Développeur de logiciels professionnel",
+    "openToRemote": "Disponible pour le travail à distance",
+    "location": "Uruguaiana, Brésil",
+    "links": "Profils",
+    "github": "GitHub",
+    "linkedin": "LinkedIn"
+  },
+  "footer": {
+    "copyright": "© {year} Mauricio Oliveda",
+    "source": "Code source (AGPL-3.0)"
+  },
+  "pages": {
+    "about": {
+      "eyebrow": "Aperçu du profil",
+      "title": "Développeur de logiciels professionnel",
+      "summaryTitle": "À propos",
+      "cta": "Voir l’expérience"
+    },
+    "experience": {
+      "eyebrow": "Parcours professionnel",
+      "title": "Expérience",
+      "ctaTitle": "Travaillons ensemble",
+      "ctaLink": "Me contacter"
+    },
+    "education": {
+      "eyebrow": "Formation et diplômes",
+      "title": "Formation"
+    },
+    "skills": {
+      "eyebrow": "Compétences principales",
+      "title": "Compétences",
+      "available": "Disponible pour de nouveaux projets",
+      "ctaTitle": "Construisons quelque chose de bien"
+    }
+  },
+  "placeholder": {
+    "title": "Contenu bientôt disponible",
+    "description": "Cette section est en cours de rédaction et sera publiée bientôt."
+  },
+  "error": {
+    "title": "Une erreur s’est produite",
+    "description": "La page n’a pas pu être chargée. Réessayez ou revenez plus tard.",
+    "retry": "Réessayer",
+    "reference": "Référence de l’erreur : {digest}"
   }
 }

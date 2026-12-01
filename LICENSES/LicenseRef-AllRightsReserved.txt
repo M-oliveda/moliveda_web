@@ -1,0 +1,11 @@
+Copyright (c) 2026 Mauricio Oliveda. All rights reserved.
+
+This notice covers the personal content of this repository: the files that
+REUSE.toml marks with LicenseRef-AllRightsReserved (messages/*/content/**,
+public/profile/** and public/cv/**), together with the author's name and
+likeness.
+
+These files are not licensed under the GNU Affero General Public License or
+any other license. No permission is granted to copy, modify, redistribute or
+otherwise use them, in whole or in part, without the author's prior written
+permission. Forks of this repository must remove or replace them.

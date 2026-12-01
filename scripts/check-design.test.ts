@@ -35,8 +35,36 @@ describe("findDesignViolations", () => {
     expect(violation?.reason).toContain("`dark:` color prefix");
   });
 
+  it.each(["ring-ring/50", "focus-visible:ring-ring/50", "outline-ring/50"])(
+    "rejects the translucent ring %s",
+    (className) => {
+      const [violation] = findDesignViolations(
+        "a.tsx",
+        `<div className="${className}" />`
+      );
+
+      expect(violation?.reason).toContain("translucent focus ring");
+    }
+  );
+
+  it.each([
+    "text-destructive",
+    "text-success",
+    "text-warning/80",
+    "group-hover:text-error",
+  ])("rejects the status text color %s", (className) => {
+    const [violation] = findDesignViolations(
+      "a.tsx",
+      `<div className="${className}" />`
+    );
+
+    expect(violation?.reason).toContain("status color as text");
+  });
+
   it.each([
     "bg-background text-foreground",
+    "bg-success border-destructive fill-error",
+    "text-destructive-foreground",
     "w-[320px] grid-cols-[1fr_2fr]",
     "dark:hidden dark:block",
     "text-sm border-2 ring-2",

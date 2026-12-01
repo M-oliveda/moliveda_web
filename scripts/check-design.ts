@@ -4,7 +4,9 @@
  *
  * - arbitrary color values, such as `bg-[#fff]` or `text-[rgb(0,0,0)]`;
  * - `dark:` color prefixes, because every color has a semantic token that
- *   already switches with the theme.
+ *   already switches with the theme;
+ * - translucent focus rings (`ring-ring/50`), which fail 3:1;
+ * - status colors used as text (`text-destructive`), which fail 4.5:1.
  *
  * Runs with Node's built-in type stripping: `node scripts/check-design.ts`.
  */
@@ -32,6 +34,18 @@ const DARK_COLOR_PREFIX = new RegExp(
   "g"
 );
 
+// A translucent ring fails the 3:1 focus contrast (MASTERPLAN 2.4).
+const TRANSLUCENT_RING = new RegExp(
+  String.raw`(?<![\w-])(?:[\w-]+:)*(?:ring|outline)-ring\/\d+`,
+  "g"
+);
+
+// Status colors fail 4.5:1 as text on light surfaces (MASTERPLAN 2.4).
+const STATUS_TEXT = new RegExp(
+  String.raw`(?<![\w-])(?:[\w-]+:)*text-(?:success|warning|error|destructive)(?:\/\d+)?(?![\w-])`,
+  "g"
+);
+
 const RULES: readonly { readonly pattern: RegExp; readonly reason: string }[] =
   [
     {
@@ -41,6 +55,15 @@ const RULES: readonly { readonly pattern: RegExp; readonly reason: string }[] =
     {
       pattern: DARK_COLOR_PREFIX,
       reason: "`dark:` color prefix; use a semantic token",
+    },
+    {
+      pattern: TRANSLUCENT_RING,
+      reason: "translucent focus ring; use `ring-ring` with an offset",
+    },
+    {
+      pattern: STATUS_TEXT,
+      reason:
+        "status color as text; use a foreground token with a status icon, dot or border",
     },
   ];
 

@@ -1,8 +1,20 @@
 {
   "routes": {
-    "/en": 163840,
-    "/es": 163840,
-    "/pt": 163840,
-    "/fr": 163840
+    "/en": 196608,
+    "/en/experience": 196608,
+    "/en/education": 196608,
+    "/en/skills": 196608,
+    "/es": 196608,
+    "/es/experience": 196608,
+    "/es/education": 196608,
+    "/es/skills": 196608,
+    "/pt": 196608,
+    "/pt/experience": 196608,
+    "/pt/education": 196608,
+    "/pt/skills": 196608,
+    "/fr": 196608,
+    "/fr/experience": 196608,
+    "/fr/education": 196608,
+    "/fr/skills": 196608
   }
 }
