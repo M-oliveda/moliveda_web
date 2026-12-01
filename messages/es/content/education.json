@@ -1,0 +1,50 @@
+{
+  "programs": {
+    "unl": {
+      "title": "Tecnicatura Universitaria en Informática de Gestión",
+      "originalTitle": "Tecnicatura Universitaria en Informática de Gestión",
+      "institution": "Universidad Nacional del Litoral",
+      "location": "Santa Fe, Argentina",
+      "start": "2024-02",
+      "end": "2027-07",
+      "status": "inProgress",
+      "description": "Carrera universitaria a distancia en la Facultad de Ingeniería y Ciencias Hídricas (FICH), organizada en cinco cuatrimestres.",
+      "scope": {
+        "programming": "Programación: algoritmos y tipos de datos, programación estructurada, modular y orientada a objetos, UML.",
+        "web": "Desarrollo web: arquitectura cliente-servidor y de tres capas, MVC, PHP sobre Apache, HTML, XML, CSS3, el DOM, JavaScript y jQuery.",
+        "databases": "Bases de datos: modelos de datos, SQL, diseño de bases de datos, sistemas de gestión de bases de datos, transacciones.",
+        "systems": "Sistemas y redes: instalación y administración de sistemas operativos, comunicación de datos, configuración de redes, computación en la nube y hosting web.",
+        "security": "Seguridad y legislación: políticas y normas de seguridad, pruebas de acceso, sistemas de defensa.",
+        "business": "Informática de gestión: economía y gestión empresarial, sistemas de información para la gestión, comercio electrónico.",
+        "math": "Matemática y lógica: álgebra, lógica simbólica, álgebra de Boole, estadística.",
+        "project": "Un proyecto final que integra toda la carrera."
+      }
+    },
+    "jala": {
+      "title": "Bootcamp Full-stack JavaScript",
+      "institution": "Jala University & Jalasoft",
+      "location": "Remoto (Bolivia)",
+      "start": "2024-02",
+      "end": "2024-06",
+      "status": "completed",
+      "description": "Un bootcamp full-stack en Node.js, React y TypeScript."
+    }
+  },
+  "institutions": {
+    "unl": {
+      "name": "Universidad Nacional del Litoral",
+      "detail": "Facultad de Ingeniería y Ciencias Hídricas (FICH), Santa Fe, Argentina",
+      "url": "https://www.fich.unl.edu.ar/"
+    },
+    "jala": {
+      "name": "Jala University & Jalasoft",
+      "detail": "Remoto, Bolivia"
+    }
+  },
+  "studies": {
+    "french": {
+      "name": "Francés",
+      "level": "beginner"
+    }
+  }
+}
