@@ -1,4 +1,28 @@
 {
   "title": "Mauricio Oliveda",
-  "description": "Professional Software Developer"
+  "description": "Professional Software Developer",
+  "titleTemplate": "{page} | Mauricio Oliveda",
+  "ogAlt": "Mauricio Oliveda, Professional Software Developer",
+  "pages": {
+    "about": {
+      "title": "Mauricio Oliveda | Professional Software Developer",
+      "description": "Full-stack developer working with TypeScript, JavaScript and Python: RESTful APIs, applied AI integrations and resilient cloud deployments. Open to remote work."
+    },
+    "experience": {
+      "title": "Experience",
+      "description": "Professional experience of Mauricio Oliveda as a full-stack developer at SmartUp and as a freelancer."
+    },
+    "education": {
+      "title": "Education",
+      "description": "Education of Mauricio Oliveda: Universidad Nacional del Litoral, the Jala University full-stack bootcamp and independent studies."
+    },
+    "skills": {
+      "title": "Skills",
+      "description": "Skills of Mauricio Oliveda: programming languages, frontend, backend and databases, DevOps and tooling, and spoken languages."
+    },
+    "privacy": {
+      "title": "Privacy notice",
+      "description": "How moliveda.dev handles your data, the cookies it uses, your rights and the licenses of its code and content."
+    }
+  }
 }

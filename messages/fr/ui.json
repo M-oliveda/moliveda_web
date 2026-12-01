@@ -23,8 +23,8 @@
   },
   "notFound": {
     "title": "Page introuvable",
-    "description": "La page que vous cherchez n’existe pas ou a été déplacée.",
-    "home": "Aller à la page d’accueil"
+    "description": "La page que vous cherchez n'existe pas ou a été déplacée.",
+    "home": "Aller à la page d'accueil"
   },
   "profile": {
     "name": "Mauricio Oliveda",
@@ -40,14 +40,15 @@
   },
   "footer": {
     "copyright": "© {year} Mauricio Oliveda",
-    "source": "Code source (AGPL-3.0)"
+    "source": "Code source (AGPL-3.0)",
+    "privacy": "Avis de confidentialité"
   },
   "pages": {
     "about": {
       "eyebrow": "Aperçu du profil",
       "title": "Développeur de logiciels professionnel",
       "summaryTitle": "À propos",
-      "cta": "Voir l’expérience",
+      "cta": "Voir l'expérience",
       "keySkills": "Compétences clés"
     },
     "experience": {
@@ -81,10 +82,10 @@
     }
   },
   "error": {
-    "title": "Une erreur s’est produite",
-    "description": "La page n’a pas pu être chargée. Réessayez ou revenez plus tard.",
+    "title": "Une erreur s'est produite",
+    "description": "La page n'a pas pu être chargée. Réessayez ou revenez plus tard.",
     "retry": "Réessayer",
-    "reference": "Référence de l’erreur : {digest}"
+    "reference": "Référence de l'erreur : {digest}"
   },
   "levels": {
     "beginner": "Débutant",
@@ -96,5 +97,67 @@
     "range": "{start} – {end}",
     "present": "Aujourd'hui",
     "expected": "Fin prévue : {date}"
+  },
+  "resume": {
+    "trigger": "Télécharger le CV",
+    "title": "CV de Mauricio Oliveda",
+    "description": "Consultez le CV, copiez son lien ou téléchargez le PDF.",
+    "fileType": "PDF",
+    "preview": "Aperçu du CV",
+    "copyLink": "Copier le lien",
+    "copied": "Lien copié",
+    "copyFailed": "Impossible de copier le lien. Copiez-le depuis la barre d'adresse.",
+    "download": "Télécharger le PDF",
+    "fallback": "Vous ne voyez pas l'aperçu ?",
+    "openInTab": "Ouvrir le PDF dans un nouvel onglet",
+    "close": "Fermer",
+    "error": "Impossible d'afficher l'aperçu.",
+    "pdf": {
+      "experience": "Expérience professionnelle",
+      "education": "Formation",
+      "skills": "Compétences",
+      "languages": "Langues",
+      "level": "{name} ({level})",
+      "label": "{label} : "
+    }
+  },
+  "contact": {
+    "trigger": "Me contacter",
+    "iconTrigger": "M'envoyer un message",
+    "title": "Bonjour",
+    "description": "Envoyez-moi un message et je vous répondrai par e-mail. Vous préférez votre propre messagerie ? Copiez mon adresse.",
+    "emailLabel": "Mon adresse e-mail",
+    "copyEmail": "Copier l'e-mail",
+    "emailCopied": "E-mail copié",
+    "copyFailed": "Impossible de copier l'e-mail. Sélectionnez-le ci-dessus et copiez-le.",
+    "name": "Votre nom",
+    "namePlaceholder": "ex. : Alex Rivera",
+    "email": "Votre e-mail",
+    "emailPlaceholder": "alex@entreprise.com",
+    "message": "Message",
+    "messagePlaceholder": "Parlez-moi de votre projet, de vos délais ou de votre question technique…",
+    "messageHelp": "Au moins 10 caractères.",
+    "website": "Laissez ce champ vide",
+    "verification": "Vérification de sécurité",
+    "privacy": "Votre message est traité comme décrit dans l'<link>avis de confidentialité</link>.",
+    "send": "Envoyer",
+    "sending": "Envoi…",
+    "close": "Fermer",
+    "errors": {
+      "summary": "Vérifiez les champs signalés.",
+      "name": "Saisissez votre nom sur une seule ligne (100 caractères maximum).",
+      "email": "Saisissez une adresse e-mail valide.",
+      "message": "Écrivez au moins 10 caractères (4 000 maximum).",
+      "verification": "Terminez la vérification de sécurité, puis renvoyez le message.",
+      "rateLimited": "Trop de messages depuis votre connexion. Réessayez dans {minutes, plural, one {# minute} other {# minutes}}.",
+      "unavailable": "Le message n'a pas pu être envoyé. Réessayez dans quelques minutes ou copiez mon e-mail.",
+      "network": "Vous semblez hors ligne. Vérifiez votre connexion et réessayez.",
+      "widget": "La vérification de sécurité n'a pas pu se charger. Copiez mon e-mail ou réessayez plus tard."
+    },
+    "sent": {
+      "title": "Message envoyé",
+      "description": "Merci ! Je vous répondrai à l'adresse e-mail que vous m'avez donnée.",
+      "another": "Envoyer un autre message"
+    }
   }
 }

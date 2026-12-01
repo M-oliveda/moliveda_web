@@ -1,0 +1,76 @@
+{
+  "eyebrow": "Mentions légales",
+  "title": "Avis de confidentialité",
+  "intro": "Comment ce site traite vos données, et les licences de son code et de son contenu.",
+  "updated": "Dernière mise à jour : {date}",
+  "toc": {
+    "label": "Sur cette page",
+    "data": "Vos données",
+    "providers": "Prestataires",
+    "rights": "Vos droits",
+    "storage": "Cookies et stockage",
+    "licensing": "Licences"
+  },
+  "data": {
+    "controllerTitle": "Qui est responsable",
+    "controller": "Mauricio Oliveda, Uruguaiana, Brésil. Contact : par e-mail.",
+    "collectedTitle": "Ce qui est collecté",
+    "collected": {
+      "form": "Formulaire de contact : votre nom, votre adresse e-mail et votre message, envoyés seulement quand vous cliquez sur Envoyer.",
+      "security": "Vérification de sécurité : Cloudflare Turnstile vérifie que le formulaire est utilisé par une personne.",
+      "statistics": "Statistiques de visite : Cloudflare Web Analytics, sans cookies et sans vous identifier.",
+      "logs": "Journaux techniques : l'hébergeur garde la trace des requêtes (comme votre adresse IP, l'heure et la page) pour protéger le site et corriger les erreurs. Ils ne contiennent jamais votre message."
+    },
+    "purposeTitle": "Pourquoi et combien de temps",
+    "purpose": "Votre message sert uniquement à vous répondre. Il est conservé le temps nécessaire à l'échange, et au plus 6 mois."
+  },
+  "providers": {
+    "resend": "Resend",
+    "resendRole": "envoi des e-mails",
+    "cloudflare": "Cloudflare",
+    "cloudflareRole": "vérification de sécurité, réseau et statistiques",
+    "google": "Google Cloud",
+    "googleRole": "hébergement du site et journaux",
+    "noSale": "Vos données ne sont jamais vendues ni utilisées pour la publicité."
+  },
+  "rights": {
+    "title": "Vos droits",
+    "access": "accès",
+    "correction": "rectification",
+    "deletion": "effacement",
+    "withdrawal": "retrait du consentement",
+    "sharing": "information sur le partage",
+    "law": "Selon la LGPD (Brésil) et le RGPD (Union européenne).",
+    "request": "Pour exercer ces droits, envoyez un e-mail avec l'objet « Demande de données »."
+  },
+  "storage": {
+    "caption": "Cookies et stockage utilisés par ce site",
+    "name": "Nom",
+    "type": "Type",
+    "purpose": "Finalité",
+    "duration": "Durée",
+    "localeType": "Cookie",
+    "localePurpose": "Mémorise votre langue",
+    "localeDuration": "1 an",
+    "themeType": "Stockage local",
+    "themePurpose": "Mémorise le mode clair ou sombre",
+    "themeDuration": "Jusqu'à ce que vous l'effaciez",
+    "turnstileName": "Cloudflare Turnstile",
+    "turnstileType": "Défini par Cloudflare",
+    "turnstilePurpose": "Vérification de sécurité du formulaire de contact",
+    "turnstileDuration": "Définie par Cloudflare",
+    "none": "Aucun cookie publicitaire ni de suivi n'est utilisé."
+  },
+  "licensing": {
+    "codeTitle": "Code",
+    "code": "Le code source est un logiciel libre sous licence GNU AGPL-3.0.",
+    "source": "Voir le code source",
+    "contentTitle": "Contenu",
+    "content": "Le texte, la photo et le CV de Mauricio Oliveda sont protégés, tous droits réservés.",
+    "credits": "Police : Space Grotesk (SIL Open Font License). Icônes : Lucide (licence ISC) et Simple Icons (CC0). Drapeaux : flag-icons (licence MIT)."
+  },
+  "questions": {
+    "title": "Des questions sur vos données ?",
+    "description": "Écrivez-moi à tout moment pour des questions, des demandes ou des précisions."
+  }
+}
