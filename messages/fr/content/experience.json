@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "smartup": {
+      "role": "Développeur full-stack",
+      "company": "SmartUp",
+      "location": "À distance (Chili)",
+      "start": "2024-11",
+      "end": "2026-04",
+      "highlights": {
+        "platforms": "J'ai développé et maintenu des plateformes web full-stack avec React, Next.js et Python (Flask), et amélioré les performances de l'interface et les temps de chargement pour les clients.",
+        "features": "J'ai conçu et mis en ligne des landing pages pour les clients et des fonctionnalités clés du produit, adaptées à tous les écrans et conformes aux standards modernes d'UI et d'UX.",
+        "bottlenecks": "J'ai trouvé et corrigé des goulots d'étranglement dans le frontend, les services backend et la base de données pour améliorer la disponibilité et la stabilité.",
+        "ai": "J'ai intégré des API de LLM et créé des agents d'IA automatisés dans des processus logiciels B2B, pour réduire les tâches répétitives."
+      },
+      "technologies": {
+        "react": "React",
+        "nextjs": "Next.js",
+        "python": "Python",
+        "flask": "Flask",
+        "llm": "API de LLM"
+      }
+    },
+    "freelance": {
+      "role": "Développeur full-stack",
+      "company": "Freelance",
+      "location": "À distance",
+      "start": "2024-06",
+      "end": "present",
+      "highlights": {
+        "apps": "J'ai développé et mis en production des applications web pour des startups et des PME internationales, avec des API RESTful sur mesure et des modèles de données PostgreSQL et NoSQL.",
+        "delivery": "J'ai livré des interfaces fiables et une logique serveur sécurisée dans des délais courts, avec des tests automatisés et des pipelines CI/CD."
+      },
+      "technologies": {
+        "rest": "API RESTful",
+        "postgresql": "PostgreSQL",
+        "nosql": "NoSQL",
+        "testing": "Tests automatisés",
+        "cicd": "CI/CD"
+      }
+    }
+  }
+}

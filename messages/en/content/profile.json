@@ -1,0 +1,34 @@
+{
+  "summary": "Full-stack developer working with TypeScript, JavaScript and Python. Experience building RESTful APIs, integrating applied AI models and optimizing database performance. Focused on clean architecture, resilient cloud deployments and good user experiences.",
+  "primaryTrack": "Full Stack Engineering",
+  "keySkills": {
+    "typescript": {
+      "name": "TypeScript",
+      "icon": "typescript"
+    },
+    "python": {
+      "name": "Python",
+      "icon": "python"
+    },
+    "react": {
+      "name": "React and Next.js",
+      "icon": "react"
+    },
+    "fastapi": {
+      "name": "FastAPI and Flask",
+      "icon": "fastapi"
+    },
+    "node": {
+      "name": "Node.js and REST APIs",
+      "icon": "node"
+    },
+    "databases": {
+      "name": "PostgreSQL and NoSQL",
+      "icon": "postgresql"
+    },
+    "cloud": {
+      "name": "Docker and Google Cloud",
+      "icon": "docker"
+    }
+  }
+}

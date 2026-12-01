@@ -37,14 +37,17 @@ SOFTWARE.
 
 ## Served with the site
 
-| Asset                                                                               | How it ships                                                         | License                                      |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
-| [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk)                    | Downloaded by `next/font` at build time and served from the site     | SIL Open Font License 1.1 (`OFL-1.1`)        |
-| [flag-icons](https://github.com/lipis/flag-icons) (`us`, `es`, `br` and `fr` flags) | Imported from the npm package at build time and served from the site | MIT, Copyright (c) 2013 Panayiotis Lipiridis |
+| Asset                                                                                        | How it ships                                                                  | License                                      |
+| -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------------------- |
+| [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk)                             | Downloaded by `next/font` at build time and served from the site              | SIL Open Font License 1.1 (`OFL-1.1`)        |
+| [flag-icons](https://github.com/lipis/flag-icons) (`us`, `es`, `br` and `fr` flags)          | Imported from the npm package at build time and served from the site          | MIT, Copyright (c) 2013 Panayiotis Lipiridis |
+| [Simple Icons](https://simpleicons.org) (the technology marks on the About and Skills pages) | Path data imported from the npm package at build time and inlined in the HTML | Package: `CC0-1.0`; see "Trademarks"         |
 
 ## Trademarks
 
 The GitHub mark and the LinkedIn logo in `src/components/layout/brand-icons.tsx` are trademarks of GitHub, Inc. and LinkedIn Corporation. They are used only to link to the site owner's profiles, in the single-color form their brand guidelines allow, and are not covered by this repository's license.
+
+The technology marks drawn by `src/components/layout/skill-icon.tsx` come from Simple Icons. Simple Icons is released under CC0-1.0, but each mark remains a trademark of its owner (for example TypeScript, React, Docker or Google Cloud), and some marks carry their own license or brand guidelines ([Simple Icons disclaimer](https://github.com/simple-icons/simple-icons/blob/develop/DISCLAIMER.md)). They are used only to name the technologies the site owner works with, in a single color, and are not covered by this repository's license. Check each mark's license and guidelines again when updating the package.
 
 ## npm dependencies
 

@@ -1,0 +1,177 @@
+{
+  "groups": {
+    "languages": {
+      "title": "Langages de programmation",
+      "items": {
+        "typescript": {
+          "name": "TypeScript",
+          "level": "advanced",
+          "icon": "typescript"
+        },
+        "javascript": {
+          "name": "JavaScript",
+          "level": "advanced",
+          "icon": "javascript"
+        },
+        "python": {
+          "name": "Python",
+          "level": "advanced",
+          "icon": "python"
+        },
+        "sql": {
+          "name": "SQL",
+          "level": "advanced",
+          "icon": "database"
+        }
+      }
+    },
+    "frontend": {
+      "title": "Frontend",
+      "items": {
+        "react": {
+          "name": "React",
+          "level": "advanced",
+          "icon": "react"
+        },
+        "nextjs": {
+          "name": "Next.js",
+          "level": "advanced",
+          "icon": "nextjs"
+        },
+        "tailwind": {
+          "name": "Tailwind CSS",
+          "level": "advanced",
+          "icon": "tailwind"
+        },
+        "reactNative": {
+          "name": "React Native",
+          "level": "advanced",
+          "icon": "react"
+        },
+        "html": {
+          "name": "HTML5",
+          "level": "advanced",
+          "icon": "html"
+        },
+        "css": {
+          "name": "CSS3",
+          "level": "advanced",
+          "icon": "css"
+        }
+      }
+    },
+    "backend": {
+      "title": "Backend et bases de données",
+      "items": {
+        "node": {
+          "name": "Node.js",
+          "level": "advanced",
+          "icon": "node"
+        },
+        "express": {
+          "name": "Express",
+          "level": "advanced",
+          "icon": "express"
+        },
+        "fastapi": {
+          "name": "FastAPI",
+          "level": "advanced",
+          "icon": "fastapi"
+        },
+        "flask": {
+          "name": "Flask",
+          "level": "advanced",
+          "icon": "flask"
+        },
+        "postgresql": {
+          "name": "PostgreSQL",
+          "level": "advanced",
+          "icon": "postgresql"
+        },
+        "nosql": {
+          "name": "NoSQL",
+          "level": "advanced",
+          "icon": "database"
+        },
+        "rest": {
+          "name": "API RESTful",
+          "level": "advanced",
+          "icon": "webhook"
+        }
+      }
+    },
+    "devops": {
+      "title": "DevOps et outils",
+      "items": {
+        "docker": {
+          "name": "Docker",
+          "level": "advanced",
+          "icon": "docker"
+        },
+        "linux": {
+          "name": "Linux",
+          "level": "advanced",
+          "icon": "linux"
+        },
+        "git": {
+          "name": "Git",
+          "level": "advanced",
+          "icon": "git"
+        },
+        "github": {
+          "name": "GitHub",
+          "level": "advanced",
+          "icon": "github"
+        },
+        "gitlab": {
+          "name": "GitLab",
+          "level": "advanced",
+          "icon": "gitlab"
+        },
+        "gcloud": {
+          "name": "Google Cloud",
+          "level": "advanced",
+          "icon": "googleCloud"
+        },
+        "cicd": {
+          "name": "CI/CD",
+          "level": "advanced",
+          "icon": "workflow"
+        },
+        "jira": {
+          "name": "Jira",
+          "level": "advanced",
+          "icon": "jira"
+        }
+      }
+    }
+  },
+  "spoken": {
+    "title": "Langues",
+    "items": {
+      "spanish": {
+        "name": "Espagnol",
+        "level": "native",
+        "icon": "flagEs"
+      },
+      "english": {
+        "name": "Anglais",
+        "level": "advanced",
+        "icon": "flagUs"
+      },
+      "portuguese": {
+        "name": "Portugais",
+        "level": "intermediate",
+        "icon": "flagBr"
+      },
+      "french": {
+        "name": "Français",
+        "level": "beginner",
+        "icon": "flagFr"
+      }
+    }
+  },
+  "contact": {
+    "description": "Vous avez un produit à créer ou une équipe qui a besoin d'un développeur de plus ? Envoyez-moi un message et je vous répondrai par e-mail."
+  }
+}

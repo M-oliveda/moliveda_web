@@ -89,7 +89,9 @@ export default defineConfig([
     },
   },
   {
-    files: ["src/i18n/content.ts"],
+    // content.ts validates the content; messages.ts loads the files into the
+    // next-intl messages and imports the English ones for their types only.
+    files: ["src/i18n/content.ts", "src/i18n/messages.ts"],
     rules: { "no-restricted-imports": "off" },
   },
 

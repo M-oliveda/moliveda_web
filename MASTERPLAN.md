@@ -101,9 +101,9 @@ Personal portfolio website of **Mauricio Oliveda**, served at [https://moliveda.
 | A1  | License choice: GPL-3.0 vs AGPL-3.0                                                            | **Resolved:** code under `AGPL-3.0-only`; personal content All Rights Reserved, declared in `REUSE.toml`, the README and the notice `LICENSES/LicenseRef-AllRightsReserved.txt` (section 11)                                                                                         | —         |
 | A2  | Portuguese variant                                                                             | **Resolved:** Brazilian Portuguese (`pt`, `<html lang="pt-BR">`)                                                                                                                                                                                                                     | —         |
 | A3  | Spanish variant                                                                                | **Resolved:** neutral Latin American Spanish                                                                                                                                                                                                                                         | —         |
-| A4  | Technical skill levels (resume gives none)                                                     | Owner assigns Beginner/Intermediate/Advanced per skill when the content is written, using the definitions in Appendix B                                                                                                                                                              | Phase 5   |
+| A4  | Technical skill levels (resume gives none)                                                     | **Resolved:** every technical skill is Advanced; PHP is left out of the site (owner, Phase 5). Spoken languages keep their levels                                                                                                                                                    | —         |
 | A5  | Resume PDFs per locale                                                                         | Generated from `messages/{locale}/content/` by a print route and Playwright `page.pdf()` (tagged, with outline) in a CI job on the Playwright image, **before** `docker build`, because Playwright browsers do not run on Alpine. Falls back to English if a locale file is missing. | Phase 5   |
-| A6  | Institution photo in the Education mockup                                                      | Owner supplies an image they own (or a neutral illustration). Phase 4 shipped without images (the About illustration, the mobile banners and the campus photo are left out until the owner sends the files)                                                                          | Phase 5   |
+| A6  | Institution photo in the Education mockup                                                      | **Resolved:** no institution photos or logos (they belong to UNL). The Education page shows lucide icons, the location and a link to the official website `https://www.fich.unl.edu.ar/` (owner, Phase 5)                                                                            | —         |
 | A7  | Cloud Run region                                                                               | **Resolved:** `us-central1`                                                                                                                                                                                                                                                          | —         |
 | A8  | How `moliveda.dev` reaches Cloud Run                                                           | **Resolved:** domain mapping + Cloudflare proxy                                                                                                                                                                                                                                      | —         |
 | A9  | GCP project IDs, GitHub owner                                                                  | **Resolved:** existing projects. Images live in each project's `moliveda-web` repository (D20).                                                                                                                                                                                      | —         |
@@ -374,7 +374,7 @@ The complete variable list is in `README.md`.
 - SEO: per-locale titles and descriptions, canonical, `hreflang`, `sitemap.ts` (4 locales × 5 pages), `robots.ts`, Open Graph and Twitter images per locale, JSON-LD `ProfilePage` with a `Person` main entity (`sameAs` LinkedIn and GitHub, `knowsLanguage`, `alumniOf`).
 - Accessibility: **WCAG 2.2 AA**, one `<h1>` per page, a single `<main>`, skip link, visible focus with at least 3:1 contrast that is never hidden under the top bar or the bottom navigation, target size at least 24 px, dialog focus management from the component primitives, never color alone for meaning, `prefers-reduced-motion` respected.
 - Performance: `next/image` (AVIF/WebP, `qualities` set, as Next.js 16 requires) with explicit sizes, `next/font`, Server Components by default (`"use client"` only for the shell interactions, the form, dialogs, theme and language switcher), lazy-load the PDF modal and Turnstile, `LazyMotion` for animation. Static pages send `Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400` so Cloudflare serves them.
-- Budgets: Lighthouse (mobile, production build, all pages in `en` and `fr`): Accessibility, Best Practices and SEO 100 and CLS under 0.05 **fail** CI; Performance ≥ 95, LCP < 2.5 s and TBT < 200 ms **warn**. Route JavaScript is tracked by a size check in CI from Phase 1, measured first on the blank scaffold (the reference project's blank Next.js 16 page already shipped about 170 kB gzip). Budget per locale page: 160 kB in Phase 3 (155.0 kB measured), 192 kB from Phase 4 (185.8 kB measured with the origin-ui components).
+- Budgets: Lighthouse (mobile, production build, all pages in `en` and `fr`): Accessibility, Best Practices and SEO 100 and CLS under 0.05 **fail** CI; Performance ≥ 95, LCP < 2.5 s and TBT < 200 ms **warn**. Route JavaScript is tracked by a size check in CI from Phase 1, measured first on the blank scaffold (the reference project's blank Next.js 16 page already shipped about 170 kB gzip). Budget per locale page: 160 kB in Phase 3 (155.0 kB measured), 192 kB from Phase 4 (185.8 kB measured with the origin-ui components); the skills pages 200 kB from Phase 5 (195.5 kB measured with the Base UI Tabs, owner decision).
 
 ### 4.10 Observability
 
@@ -870,10 +870,10 @@ Status: built on `feature/complete-phase-3` and checked locally (`npm run verify
 
 ### Phase 4: Design system and pages
 
-- [ ] Tokens from `DESIGN.md` in `globals.css`, Space Grotesk via `next/font`, `check:design` script, contrast fixes.
-- [ ] Port the used `origin-ui` components with tests.
-- [ ] Shell (profile card, top bar, mobile bottom nav, footer), four pages with placeholder content, light and dark themes, error and not-found pages.
-- [ ] Accessibility suite with the keyboard walk, visual snapshots, content visible without JavaScript.
+- [x] Tokens from `DESIGN.md` in `globals.css`, Space Grotesk via `next/font`, `check:design` script, contrast fixes.
+- [x] Port the used `origin-ui` components with tests.
+- [x] Shell (profile card, top bar, mobile bottom nav, footer), four pages with placeholder content, light and dark themes, error and not-found pages.
+- [x] Accessibility suite with the keyboard walk, visual snapshots, content visible without JavaScript.
 
 Done when: the pages match the design at mobile and desktop widths, axe and the keyboard walk pass in both themes.
 
@@ -897,6 +897,14 @@ Status: built on `feature/complete-phase-4` and checked locally (`npm run verify
 - [ ] Privacy notice page in four locales.
 
 Done when: the contact end-to-end test passes with fake email, and a real send is verified once in staging.
+
+Status: in progress on `feature/complete-phase-5`. Decisions taken with the owner:
+
+- Reference screens: the Stitch "Contact Modal (Say Hello)", "Resume Preview & Download Modal" and "Privacy & Terms" screens, plus the mobile and dark versions generated for this phase (contact `e8ec47da…`, `e5db87ae…`; resume `b045b4cb…`, `a76c43c0…`; privacy `cf69e9b6…`, `ebe4f9b7…`). The contact form keeps the API of 4.5 (D8, D9) with the Stitch layout; the resume modal drops zoom, page count, print and the date; the privacy page drops the MIT text, the terms of service and the response deadlines.
+- Content (step 5.1): `messages/{locale}/content/` holds the profile, experience, education and skills, read only through `src/i18n/content.ts` and validated by `src/i18n/content-schema.ts`. `messages.ts` may also import those files (scoped ESLint exception). The name is "Mauricio Oliveda" everywhere.
+- Client Components receive only the `UI` namespace (`pickClientMessages`); the content is rendered on the server and never sent to the browser twice.
+- Skill icons: technology marks from `simple-icons` (CC0 package, marks are their owners' trademarks, `THIRD_PARTY_NOTICES.md`) drawn in `currentColor`; lucide icons for SQL, NoSQL, RESTful APIs and CI/CD; the language switcher's flags for the spoken languages. Shown on the About and Skills pages.
+- The skills page keeps the Stitch tabs, with "All" as the default so every group shows without JavaScript. The tab panel draws the focus ring. The keyboard walk checks that an element taller than the space between the bars starts below the top bar and is not hidden (WCAG 2.4.11).
 
 ### Phase 6: Hardening
 

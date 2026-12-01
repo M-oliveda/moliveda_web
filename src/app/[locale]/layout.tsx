@@ -1,10 +1,15 @@
 import { NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import {
+  getMessages,
+  getTranslations,
+  setRequestLocale,
+} from "next-intl/server";
 
 import { spaceGrotesk } from "@/app/fonts";
 import { Providers } from "@/components/layout/providers";
 import { SiteShell } from "@/components/layout/site-shell";
 import { toAppLocale } from "@/i18n/locale-param";
+import { pickClientMessages } from "@/i18n/messages";
 import { HTML_LANG, LOCALES } from "@/i18n/routing";
 import { getCopyrightYear } from "@/lib/copyright-year";
 
@@ -33,6 +38,8 @@ export default async function LocaleLayout({
   const locale = toAppLocale((await params).locale);
   setRequestLocale(locale);
   const year = await getCopyrightYear();
+  // Client Components get the UI strings only; the content stays on the server.
+  const messages = pickClientMessages(await getMessages());
 
   // `suppressHydrationWarning`: next-themes sets the theme class before React
   // hydrates (next-themes docs).
@@ -43,7 +50,7 @@ export default async function LocaleLayout({
       suppressHydrationWarning
     >
       <body className="min-h-dvh antialiased">
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={messages}>
           <Providers>
             <SiteShell year={year}>{children}</SiteShell>
           </Providers>

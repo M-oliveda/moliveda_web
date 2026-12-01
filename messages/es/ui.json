@@ -35,7 +35,8 @@
     "location": "Uruguaiana, Brasil",
     "links": "Perfiles",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "primaryTrack": "Área principal"
   },
   "footer": {
     "copyright": "© {year} Mauricio Oliveda",
@@ -46,33 +47,54 @@
       "eyebrow": "Resumen del perfil",
       "title": "Desarrollador de software profesional",
       "summaryTitle": "Sobre mí",
-      "cta": "Ver experiencia"
+      "cta": "Ver experiencia",
+      "keySkills": "Habilidades clave"
     },
     "experience": {
       "eyebrow": "Trayectoria profesional",
       "title": "Experiencia",
       "ctaTitle": "Trabajemos juntos",
-      "ctaLink": "Contactar"
+      "ctaLink": "Contactar",
+      "technologies": "Tecnologías",
+      "ctaDescription": "Cuéntame sobre tu proyecto o tu equipo y te responderé por correo."
     },
     "education": {
       "eyebrow": "Formación y credenciales",
-      "title": "Educación"
+      "title": "Educación",
+      "programs": "Programas",
+      "inProgress": "En curso",
+      "completed": "Finalizado",
+      "originalTitle": "Título original: {title}",
+      "scope": "Alcance académico y áreas de estudio",
+      "institutions": "Instituciones",
+      "studies": "Estudios independientes en curso",
+      "website": "Sitio oficial: {name}",
+      "ongoing": "En curso"
     },
     "skills": {
       "eyebrow": "Competencias principales",
       "title": "Habilidades",
       "available": "Disponible para nuevos proyectos",
-      "ctaTitle": "Construyamos algo bueno"
+      "ctaTitle": "Construyamos algo bueno",
+      "groups": "Grupos de habilidades",
+      "all": "Todas"
     }
-  },
-  "placeholder": {
-    "title": "Contenido próximamente",
-    "description": "Esta sección se está escribiendo y se publicará pronto."
   },
   "error": {
     "title": "Algo salió mal",
     "description": "No se pudo cargar la página. Inténtalo de nuevo o vuelve más tarde.",
     "retry": "Reintentar",
     "reference": "Referencia del error: {digest}"
+  },
+  "levels": {
+    "beginner": "Principiante",
+    "intermediate": "Intermedio",
+    "advanced": "Avanzado",
+    "native": "Nativo"
+  },
+  "dates": {
+    "range": "{start} – {end}",
+    "present": "Actualidad",
+    "expected": "Previsto: {date}"
   }
 }

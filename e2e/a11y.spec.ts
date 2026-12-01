@@ -100,9 +100,20 @@ for (const theme of THEMES) {
         if (!(element instanceof HTMLElement) || element === document.body) {
           return null;
         }
-        // `transition-all` animates the ring in; measure the settled style.
+        // WebKit scrolls the focused element into view after the key event;
+        // wait two frames so the position is the scrolled one.
+        for (let frame = 0; frame < 2; frame += 1) {
+          await new Promise<number>((resolve) => {
+            requestAnimationFrame(resolve);
+          });
+        }
+        // `transition-all` animates the ring in; measure the settled style. A
+        // transition cancelled by a style change rejects with AbortError
+        // (WebKit), which also means it has settled.
         await Promise.all(
-          element.getAnimations().map(async (animation) => animation.finished)
+          element
+            .getAnimations()
+            .map(async (animation) => animation.finished.catch(() => undefined))
         );
         const rect = element.getBoundingClientRect();
         const header = document.querySelector("header.sticky");
@@ -139,10 +150,21 @@ for (const theme of THEMES) {
           focused.top,
           `${focused.label} below the top bar`
         ).toBeGreaterThanOrEqual(focused.headerBottom - 1);
-        expect(
-          focused.bottom,
-          `${focused.label} above the bottom bar`
-        ).toBeLessThanOrEqual(focused.navTop + 1);
+        const fits =
+          focused.bottom - focused.top <= focused.navTop - focused.headerBottom;
+        if (fits) {
+          expect(
+            focused.bottom,
+            `${focused.label} above the bottom bar`
+          ).toBeLessThanOrEqual(focused.navTop + 1);
+        } else {
+          // Taller than the space between the bars (a tab panel): its top
+          // edge and ring must still show (WCAG 2.4.11, not entirely hidden).
+          expect(
+            focused.top,
+            `${focused.label} starts above the bottom bar`
+          ).toBeLessThan(focused.navTop);
+        }
       }
     }
 
