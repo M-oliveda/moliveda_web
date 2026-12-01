@@ -12,7 +12,12 @@ SPDX-License-Identifier = "AGPL-3.0-only"
 
 # Personal content: the AGPL does not apply. Forks must replace these files.
 [[annotations]]
-path = ["messages/*/content/**", "public/profile/**", "public/cv/**"]
+path = [
+  "messages/*/content/**",
+  "public/profile/**",
+  "public/cv/**",
+  "public/OlivedaMauricio_Resume.pdf",
+]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Mauricio Oliveda"
 SPDX-License-Identifier = "LicenseRef-AllRightsReserved"
