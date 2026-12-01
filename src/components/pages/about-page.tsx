@@ -1,21 +1,21 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { PlaceholderCard } from "@/components/layout/placeholder-card";
 import { ProfileCard } from "@/components/layout/profile-card";
+import { SkillIcon } from "@/components/layout/skill-icon";
 import { Separator } from "@/components/ui/separator";
+import { useProfile } from "@/i18n/content";
 import { Link } from "@/i18n/navigation";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
 /**
  * About (Stitch "About"): the profile card on mobile, the hero with the
- * professional title, and the summary section. Summary text and key skills
- * arrive with the content in Phase 5.
+ * professional title, and the summary with the key skills.
  */
 export function AboutPage(): React.JSX.Element {
   const t = useTranslations("UI.pages.about");
-  const placeholder = useTranslations("UI.placeholder");
+  const profile = useProfile();
 
   return (
     <>
@@ -25,9 +25,6 @@ export function AboutPage(): React.JSX.Element {
         <h1 className="text-4xl font-bold tracking-tighter text-balance hyphens-auto sm:text-5xl lg:text-6xl">
           {t("title")}
         </h1>
-        <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
-          {placeholder("description")}
-        </p>
         <Link
           href="/experience"
           className={cn(
@@ -58,7 +55,31 @@ export function AboutPage(): React.JSX.Element {
             {t("eyebrow")}
           </p>
         </div>
-        <PlaceholderCard />
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+          {profile.summary}
+        </p>
+        <div className="flex flex-col gap-3">
+          <h3
+            id="about-key-skills"
+            className="text-sm font-semibold"
+          >
+            {t("keySkills")}
+          </h3>
+          <ul
+            aria-labelledby="about-key-skills"
+            className="flex flex-wrap gap-2"
+          >
+            {Object.entries(profile.keySkills).map(([key, skill]) => (
+              <li
+                key={key}
+                className="flex items-center gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground"
+              >
+                <SkillIcon icon={skill.icon} />
+                {skill.name}
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </>
   );
