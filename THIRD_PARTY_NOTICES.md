@@ -4,15 +4,48 @@ This repository's source code is licensed under `AGPL-3.0-only` (see [`LICENSE`]
 
 ## Included code
 
-None yet. The project is in its planning phase and contains no third-party source code.
+| Code                                                                                            | Where in this repository                                                                         | License | Copyright                           |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------- | ----------------------------------- |
+| [origin-ui](https://github.com/M-oliveda/origin-ui_web) components and tokens (release 1.3.1)   | `src/components/ui/`, `src/lib/utils.ts`, `src/lib/button-variants.ts`, `src/app/globals.css`    | MIT     | Copyright (c) 2026 Mauricio Oliveda |
+| [shadcn/ui](https://github.com/shadcn-ui/ui) (`base-nova` style, which origin-ui is built from) | same files as origin-ui; the custom variants from `shadcn/tailwind.css` in `src/app/globals.css` | MIT     | Copyright (c) 2023 shadcn           |
 
-## Planned
+Each copied file says where it comes from and lists the changes made to it in a comment at its top.
 
-These components arrive with the author's `origin-ui` design system in Phase 4 of [`MASTERPLAN.md`](./MASTERPLAN.md). Their full copyright and license notices are added here when their code enters the repository.
+Both are distributed under the MIT License:
 
-| Component                  | License | Source                                                     |
-| -------------------------- | ------- | ---------------------------------------------------------- |
-| shadcn/ui                  | MIT     | [github.com/shadcn-ui/ui](https://github.com/shadcn-ui/ui) |
-| Base UI (`@base-ui/react`) | MIT     | [github.com/mui/base-ui](https://github.com/mui/base-ui)   |
+```text
+MIT License
 
-npm dependencies are not copied into the repository. Their licenses are checked by the dependency review in CI and ship with each package.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Served with the site
+
+| Asset                                                                               | How it ships                                                         | License                                      |
+| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------- |
+| [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk)                    | Downloaded by `next/font` at build time and served from the site     | SIL Open Font License 1.1 (`OFL-1.1`)        |
+| [flag-icons](https://github.com/lipis/flag-icons) (`us`, `es`, `br` and `fr` flags) | Imported from the npm package at build time and served from the site | MIT, Copyright (c) 2013 Panayiotis Lipiridis |
+
+## Trademarks
+
+The GitHub mark and the LinkedIn logo in `src/components/layout/brand-icons.tsx` are trademarks of GitHub, Inc. and LinkedIn Corporation. They are used only to link to the site owner's profiles, in the single-color form their brand guidelines allow, and are not covered by this repository's license.
+
+## npm dependencies
+
+npm dependencies are not copied into the repository, among them Base UI (`@base-ui/react`, MIT), `class-variance-authority` (Apache-2.0), `clsx` (MIT), `tailwind-merge` (MIT) and `lucide-react` (ISC). Their licenses are checked by the dependency review in CI and ship with each package.
