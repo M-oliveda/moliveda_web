@@ -48,12 +48,19 @@ export default defineConfig({
         // Components cannot render in Vitest; Playwright exercises them.
         "src/app/**/page.tsx",
         "src/app/**/layout.tsx",
+        // Metadata files: thin wrappers around src/i18n/seo.ts and
+        // src/i18n/og-texts.ts (tested); Playwright requests them.
+        "src/app/**/opengraph-image.tsx",
+        "src/app/sitemap.ts",
+        "src/app/robots.ts",
         "src/app/global-not-found.tsx",
         // Probe wrappers: `connection()` needs a live request scope. The
         // responses come from src/lib/health.ts (tested); Playwright and the
         // docker job call the routes themselves.
         "src/app/health/route.ts",
         "src/app/ready/route.ts",
+        // Same for security.txt: the body comes from src/lib/security-txt.ts.
+        "src/app/.well-known/security.txt/route.ts",
         // Boot hooks; the validation they trigger is tested in env.test.ts.
         "src/instrumentation.ts",
         "src/instrumentation.node.ts",
