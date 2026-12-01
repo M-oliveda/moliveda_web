@@ -2,7 +2,7 @@
 
 Personal portfolio of **Mauricio Oliveda**, a full-stack software developer. The site helps future clients and companies understand his skills, experience and education. It is available in English (default), Spanish, Portuguese and French through path-based locales (`/en`, `/es`, `/pt`, `/fr`), picks the best language from the browser's `Accept-Language` header on the first visit, offers a resume viewer and download in each language, and includes a contact form that delivers email through Resend. It runs on Google Cloud Run behind Cloudflare at [moliveda.dev](https://moliveda.dev).
 
-> **Status:** Phases 1 to 3 are built: the Next.js 16 app with every quality gate, the Docker images, the NGINX basic-auth gate, CI/CD to Cloud Run, and the i18n foundation (locale routing, typed messages, structured logging, theme and motion providers). The pages come in Phase 4. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
+> **Status:** Phases 1 to 4 are built: the Next.js 16 app with every quality gate, the Docker images, the NGINX basic-auth gate, CI/CD to Cloud Run, the i18n foundation (locale routing, typed messages, structured logging, theme and motion providers), and the Origin UI design system with the site shell and four pages in light and dark themes. The pages show placeholder text until the content arrives in Phase 5. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
 
 ## Table of contents
 
