@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { spaceGrotesk } from "@/app/fonts";
+import { StatusMessage } from "@/components/layout/status-message";
 import { DEFAULT_LOCALE, HTML_LANG } from "@/i18n/routing";
+import { buttonVariants } from "@/lib/button-variants";
 
 import type { Metadata } from "next";
 
@@ -25,15 +28,26 @@ export default async function GlobalNotFound(): Promise<React.JSX.Element> {
   });
 
   return (
-    <html lang={HTML_LANG[DEFAULT_LOCALE]}>
+    <html
+      lang={HTML_LANG[DEFAULT_LOCALE]}
+      className={spaceGrotesk.variable}
+    >
       <body className="min-h-dvh antialiased">
         <main
           id="main"
-          className="mx-auto max-w-2xl p-6"
+          className="mx-auto max-w-2xl px-4 sm:px-6"
         >
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
-          <p>{t("description")}</p>
-          <Link href="/">{t("home")}</Link>
+          <StatusMessage
+            title={t("title")}
+            description={t("description")}
+          >
+            <Link
+              href="/"
+              className={buttonVariants()}
+            >
+              {t("home")}
+            </Link>
+          </StatusMessage>
         </main>
       </body>
     </html>
