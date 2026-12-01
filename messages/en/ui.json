@@ -35,7 +35,8 @@
     "location": "Uruguaiana, Brazil",
     "links": "Profiles",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "primaryTrack": "Primary track"
   },
   "footer": {
     "copyright": "© {year} Mauricio Oliveda",
@@ -46,33 +47,54 @@
       "eyebrow": "Profile overview",
       "title": "Professional Software Developer",
       "summaryTitle": "About",
-      "cta": "View experience"
+      "cta": "View experience",
+      "keySkills": "Key skills"
     },
     "experience": {
       "eyebrow": "Career progression",
       "title": "Experience",
       "ctaTitle": "Let's work together",
-      "ctaLink": "Get in touch"
+      "ctaLink": "Get in touch",
+      "technologies": "Technologies",
+      "ctaDescription": "Tell me about your project or team, and I will reply by email."
     },
     "education": {
       "eyebrow": "Background and credentials",
-      "title": "Education"
+      "title": "Education",
+      "programs": "Programs",
+      "inProgress": "In progress",
+      "completed": "Completed",
+      "originalTitle": "Original title: {title}",
+      "scope": "Academic scope and focus areas",
+      "institutions": "Institutions and providers",
+      "studies": "Active independent studies",
+      "website": "Official website: {name}",
+      "ongoing": "Ongoing"
     },
     "skills": {
       "eyebrow": "Core proficiencies",
       "title": "Skills",
       "available": "Available for new projects",
-      "ctaTitle": "Let's build something good"
+      "ctaTitle": "Let's build something good",
+      "groups": "Skill groups",
+      "all": "All"
     }
-  },
-  "placeholder": {
-    "title": "Content coming soon",
-    "description": "This section is being written and will be published shortly."
   },
   "error": {
     "title": "Something went wrong",
     "description": "The page could not be loaded. Try again, or come back later.",
     "retry": "Try again",
     "reference": "Error reference: {digest}"
+  },
+  "levels": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "native": "Native"
+  },
+  "dates": {
+    "range": "{start} – {end}",
+    "present": "Present",
+    "expected": "Expected {date}"
   }
 }

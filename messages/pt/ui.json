@@ -35,7 +35,8 @@
     "location": "Uruguaiana, Brasil",
     "links": "Perfis",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "primaryTrack": "Área principal"
   },
   "footer": {
     "copyright": "© {year} Mauricio Oliveda",
@@ -46,33 +47,54 @@
       "eyebrow": "Visão geral do perfil",
       "title": "Desenvolvedor de software profissional",
       "summaryTitle": "Sobre",
-      "cta": "Ver experiência"
+      "cta": "Ver experiência",
+      "keySkills": "Habilidades principais"
     },
     "experience": {
       "eyebrow": "Trajetória profissional",
       "title": "Experiência",
       "ctaTitle": "Vamos trabalhar juntos",
-      "ctaLink": "Entrar em contato"
+      "ctaLink": "Entrar em contato",
+      "technologies": "Tecnologias",
+      "ctaDescription": "Conte-me sobre seu projeto ou sua equipe e eu respondo por e-mail."
     },
     "education": {
       "eyebrow": "Formação e credenciais",
-      "title": "Formação"
+      "title": "Formação",
+      "programs": "Cursos",
+      "inProgress": "Em andamento",
+      "completed": "Concluído",
+      "originalTitle": "Título original: {title}",
+      "scope": "Escopo acadêmico e áreas de estudo",
+      "institutions": "Instituições",
+      "studies": "Estudos independentes em andamento",
+      "website": "Site oficial: {name}",
+      "ongoing": "Em andamento"
     },
     "skills": {
       "eyebrow": "Principais competências",
       "title": "Habilidades",
       "available": "Disponível para novos projetos",
-      "ctaTitle": "Vamos construir algo bom"
+      "ctaTitle": "Vamos construir algo bom",
+      "groups": "Grupos de habilidades",
+      "all": "Todas"
     }
-  },
-  "placeholder": {
-    "title": "Conteúdo em breve",
-    "description": "Esta seção está sendo escrita e será publicada em breve."
   },
   "error": {
     "title": "Algo deu errado",
     "description": "Não foi possível carregar a página. Tente novamente ou volte mais tarde.",
     "retry": "Tentar novamente",
     "reference": "Referência do erro: {digest}"
+  },
+  "levels": {
+    "beginner": "Iniciante",
+    "intermediate": "Intermediário",
+    "advanced": "Avançado",
+    "native": "Nativo"
+  },
+  "dates": {
+    "range": "{start} – {end}",
+    "present": "Atual",
+    "expected": "Previsão: {date}"
   }
 }

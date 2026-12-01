@@ -35,7 +35,8 @@
     "location": "Uruguaiana, Brésil",
     "links": "Profils",
     "github": "GitHub",
-    "linkedin": "LinkedIn"
+    "linkedin": "LinkedIn",
+    "primaryTrack": "Parcours principal"
   },
   "footer": {
     "copyright": "© {year} Mauricio Oliveda",
@@ -46,33 +47,54 @@
       "eyebrow": "Aperçu du profil",
       "title": "Développeur de logiciels professionnel",
       "summaryTitle": "À propos",
-      "cta": "Voir l’expérience"
+      "cta": "Voir l’expérience",
+      "keySkills": "Compétences clés"
     },
     "experience": {
       "eyebrow": "Parcours professionnel",
       "title": "Expérience",
       "ctaTitle": "Travaillons ensemble",
-      "ctaLink": "Me contacter"
+      "ctaLink": "Me contacter",
+      "technologies": "Technologies",
+      "ctaDescription": "Parlez-moi de votre projet ou de votre équipe, et je vous répondrai par e-mail."
     },
     "education": {
       "eyebrow": "Formation et diplômes",
-      "title": "Formation"
+      "title": "Formation",
+      "programs": "Formations",
+      "inProgress": "En cours",
+      "completed": "Terminé",
+      "originalTitle": "Titre original : {title}",
+      "scope": "Contenu et domaines d'étude",
+      "institutions": "Établissements",
+      "studies": "Études personnelles en cours",
+      "website": "Site officiel : {name}",
+      "ongoing": "En cours"
     },
     "skills": {
       "eyebrow": "Compétences principales",
       "title": "Compétences",
       "available": "Disponible pour de nouveaux projets",
-      "ctaTitle": "Construisons quelque chose de bien"
+      "ctaTitle": "Construisons quelque chose de bien",
+      "groups": "Groupes de compétences",
+      "all": "Toutes"
     }
-  },
-  "placeholder": {
-    "title": "Contenu bientôt disponible",
-    "description": "Cette section est en cours de rédaction et sera publiée bientôt."
   },
   "error": {
     "title": "Une erreur s’est produite",
     "description": "La page n’a pas pu être chargée. Réessayez ou revenez plus tard.",
     "retry": "Réessayer",
     "reference": "Référence de l’erreur : {digest}"
+  },
+  "levels": {
+    "beginner": "Débutant",
+    "intermediate": "Intermédiaire",
+    "advanced": "Avancé",
+    "native": "Langue maternelle"
+  },
+  "dates": {
+    "range": "{start} – {end}",
+    "present": "Aujourd'hui",
+    "expected": "Fin prévue : {date}"
   }
 }
