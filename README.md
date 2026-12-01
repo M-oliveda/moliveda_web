@@ -291,4 +291,4 @@ This is a personal portfolio, so outside contributions (pull requests, issues, f
 - **Source code:** GNU Affero General Public License v3.0 only (`AGPL-3.0-only`). See [`LICENSE`](./LICENSE).
 - **Personal content** (text under `messages/*/content/`, the profile photo in `public/profile/`, the resume PDFs in `public/cv/`, and the author's name and likeness): **All Rights Reserved**. The AGPL does not apply to these paths. You may not copy, modify or redistribute them without written permission. Forks must replace this content.
 - Third-party components keep their original licenses. See [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
-- The split is described in machine-readable form in `REUSE.toml`.
+- The split is described in machine-readable form in `REUSE.toml`, with the content notice in [`LICENSES/LicenseRef-AllRightsReserved.txt`](./LICENSES/LicenseRef-AllRightsReserved.txt).

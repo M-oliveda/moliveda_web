@@ -111,7 +111,7 @@ When in doubt, treat the task as medium. Read-only investigation needed to write
 - **Logging:** Pino JSON to stdout with a correlation id. Never log secrets, tokens, credentials, email addresses or message bodies (log lengths and ids instead).
 - **Patterns:** SOLID, Factory (`createEmailSender`), port/adapter for email (`EmailSender` with Resend and fake implementations), dependency injection for the contact service, Module pattern for `env` and `logger`, composition over inheritance.
 - **Dependencies:** npm only. Pin exact versions, keep the lockfile, prefer maintained libraries, avoid unnecessary packages, and justify each new one in the plan (bundle size included). Licenses must be compatible with AGPL-3.0. Use `@base-ui/react`. Never add `@radix-ui/*`.
-- **Licensing:** code is AGPL-3.0-only (`LICENSE`). Personal content (`messages/*/content/**`, `public/profile/**`, `public/cv/**`) is All Rights Reserved, declared in `REUSE.toml` and the README; there is no separate content license file. Do not copy content into code paths or relicense anything. Keep `REUSE.toml` in sync when paths change.
+- **Licensing:** code is AGPL-3.0-only (`LICENSE`). Personal content (`messages/*/content/**`, `public/profile/**`, `public/cv/**`) is All Rights Reserved, declared in `REUSE.toml`, the README and the notice `LICENSES/LicenseRef-AllRightsReserved.txt` (required by `reuse lint` once a content file exists). Do not copy content into code paths or relicense anything. Keep `REUSE.toml` in sync when paths change.
 
 ### Testing rules
 
