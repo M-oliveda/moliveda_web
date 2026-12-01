@@ -32,6 +32,12 @@ describe("Tabs", () => {
     await userEvent.click(screen.getByRole("tab", { name: "Frontend" }));
 
     expect(screen.getByRole("tabpanel")).toHaveTextContent("React");
+    // The focusable panel draws the opaque ring (MASTERPLAN 2.4).
+    expect(screen.getByRole("tabpanel")).toHaveClass(
+      "focus-visible:ring-2",
+      "focus-visible:ring-ring",
+      "focus-visible:ring-offset-2"
+    );
     expect(screen.getByRole("tablist")).toHaveAttribute(
       "data-variant",
       "default"

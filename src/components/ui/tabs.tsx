@@ -5,6 +5,8 @@
 // - focus ring at full opacity with an offset instead of the translucent upstream ring (MASTERPLAN 2.4).
 // - inactive tabs use `text-muted-foreground` in both themes.
 // - `dark:` color overrides removed; the tokens switch with the theme.
+// - the panel, which Base UI makes focusable, shows the same ring when focused
+//   instead of `outline-none` alone (WCAG 2.4.7, MASTERPLAN 2.4).
 
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -86,7 +88,10 @@ function TabsContent({
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
+      className={cn(
+        "flex-1 rounded-lg text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        className
+      )}
       {...props}
     />
   );
