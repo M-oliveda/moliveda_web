@@ -6,6 +6,7 @@ import { SkillIcon } from "@/components/layout/skill-icon";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ContactDialog } from "@/features/contact/contact-dialog";
 import { useSkills } from "@/i18n/content";
 import type { ISkillGroup } from "@/i18n/content-schema";
 
@@ -153,6 +154,7 @@ export function SkillsPage(): React.JSX.Element {
         <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">
           {skills.contact.description}
         </p>
+        <ContactDialog size="lg" />
       </section>
     </>
   );

@@ -103,6 +103,9 @@ describe("SiteShell", () => {
     });
     expect(source).toHaveAttribute("href", SOURCE_CODE_URL);
     expect(source.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(
+      within(footer).getByRole("link", { name: "Privacy notice" })
+    ).toHaveAttribute("href", "/en/privacy");
   });
 });
 
