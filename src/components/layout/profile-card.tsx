@@ -1,4 +1,4 @@
-import { MapPin } from "lucide-react";
+import { Code, MapPin } from "lucide-react";
 import { getImageProps } from "next/image";
 import { useTranslations } from "next-intl";
 
@@ -9,6 +9,7 @@ import {
   PROFILE_IMAGE_SRC,
 } from "@/components/layout/site-links";
 import { Badge } from "@/components/ui/badge";
+import { useProfile } from "@/i18n/content";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -18,12 +19,14 @@ export type ProfileCardProps = Readonly<{
 
 /**
  * Identity block of the desktop sidebar and the mobile About page (Stitch
- * "About"): photo, name, title (D7), remote badge, location and profile links.
+ * "About"): photo, name, title (D7), remote badge, location, primary track
+ * (Appendix B) and profile links.
  */
 export function ProfileCard({
   className,
 }: ProfileCardProps): React.JSX.Element {
   const t = useTranslations("UI.profile");
+  const profile = useProfile();
   // Optimized 1x/2x sources without the next/image client runtime (about
   // 5 kB per page); `getImageProps` runs on the server only.
   const { props: photo } = getImageProps({
@@ -67,6 +70,20 @@ export function ProfileCard({
           />
           {t("location")}
         </p>
+        <div className="flex items-center justify-between gap-3 rounded-xl bg-background p-4">
+          <p className="flex flex-col gap-0.5">
+            <span className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+              {t("primaryTrack")}
+            </span>
+            <span className="text-base font-semibold">
+              {profile.primaryTrack}
+            </span>
+          </p>
+          <Code
+            aria-hidden
+            className="size-6 shrink-0 text-primary"
+          />
+        </div>
       </div>
       <nav aria-label={t("links")}>
         <ul className="flex items-center gap-2">

@@ -282,7 +282,7 @@ This is a personal portfolio, so outside contributions (pull requests, issues, f
 ## Assets and credits
 
 - **Font:** [Space Grotesk](https://github.com/floriankarsten/space-grotesk) (SIL Open Font License 1.1), self-hosted through `next/font`.
-- **Icons:** [Lucide](https://lucide.dev) (ISC license).
+- **Icons:** [Lucide](https://lucide.dev) (ISC license); technology marks from [Simple Icons](https://simpleicons.org) (CC0 package, each mark a trademark of its owner); flags from [flag-icons](https://github.com/lipis/flag-icons) (MIT). See [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
 - **Components:** the author's `origin-ui` design system, built on [shadcn/ui](https://ui.shadcn.com) and [Base UI](https://base-ui.com) (MIT, see [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)).
 - **Photos and resume:** the author's own, under the content license below.
 
