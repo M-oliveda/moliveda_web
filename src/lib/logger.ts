@@ -54,6 +54,37 @@ export function toSeverity(label: string): string {
   return SEVERITY[label] ?? "DEFAULT";
 }
 
+/**
+ * Marks a log entry as an error event for Cloud Error Reporting, which then
+ * groups and alerts on it without another vendor (MASTERPLAN 4.10).
+ */
+export const REPORTED_ERROR_EVENT =
+  "type.googleapis.com/google.devtools.clouderrorreporting.v1beta1.ReportedErrorEvent";
+
+/**
+ * Adds the Error Reporting fields to a line that carries an error with a
+ * stack under `err` (an `Error` or `toLoggableError` output): `@type`, the
+ * stack as `stack_trace` and the `serviceContext`.
+ */
+export function toErrorReportingFields(
+  object: Record<string, unknown>
+): Record<string, unknown> {
+  const err = object.err;
+  const stack =
+    typeof err === "object" && err !== null && "stack" in err
+      ? err.stack
+      : undefined;
+  if (typeof stack !== "string") {
+    return object;
+  }
+  return {
+    ...object,
+    "@type": REPORTED_ERROR_EVENT,
+    stack_trace: stack,
+    serviceContext: { service: SERVICE_NAME },
+  };
+}
+
 export interface ILoggerOptions {
   readonly level: LogLevel;
   readonly env: AppEnv;
@@ -71,6 +102,7 @@ export function createLogger(options: ILoggerOptions): Logger {
       timestamp: pino.stdTimeFunctions.isoTime,
       formatters: {
         level: (label) => ({ severity: toSeverity(label) }),
+        log: toErrorReportingFields,
       },
       redact: { paths: [...REDACT_PATHS], censor: REDACTED },
     },

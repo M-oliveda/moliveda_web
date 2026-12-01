@@ -1,3 +1,5 @@
 # Reviewed false positives, one fingerprint per line (commit:file:rule:line).
 # Dummy basic-auth header ("foo:bar") in the gate test, before it moved into an allow-listed variable.
 ac4b9fb62004b2d19f84100e9a3953c38513ae87:scripts/test-gate.sh:curl-auth-header:110
+# Fixture UUID assigned to idempotencyKey. It is not a credential.
+src/features/contact/turnstile/verify-turnstile.test.ts:generic-api-key:16

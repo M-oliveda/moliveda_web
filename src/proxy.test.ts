@@ -10,10 +10,16 @@ type ResponseCookie = NonNullable<ReturnType<NextResponse["cookies"]["get"]>>;
 
 const SECRET = "c".repeat(32);
 
+// Contact settings every deployed environment needs to pass `getEnv`.
+const CONTACT_ENV = {
+  EMAIL_DRIVER: "fake",
+  TURNSTILE_SECRET_KEY: "turnstile-secret",
+} as const;
+
 async function loadProxy(
   env: Record<string, string> = { APP_ENV: "local" }
 ): Promise<typeof Proxy> {
-  for (const [key, value] of Object.entries(env)) {
+  for (const [key, value] of Object.entries({ ...CONTACT_ENV, ...env })) {
     vi.stubEnv(key, value);
   }
   vi.resetModules();

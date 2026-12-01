@@ -23,7 +23,9 @@ export function createHealthResponse(): Response {
 
 /**
  * Readiness response for `GET /ready`: `200` when the configuration is valid,
- * otherwise `503`. Phase 5 adds the email driver check. Never calls a provider.
+ * otherwise `503`. The configuration includes the email driver and its keys
+ * (`parseEnv` requires them), so a ready instance can send. Never calls a
+ * provider.
  */
 export function createReadinessResponse(
   readEnv: () => unknown = getEnv

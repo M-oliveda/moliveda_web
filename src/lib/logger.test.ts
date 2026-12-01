@@ -140,6 +140,8 @@ describe("getLogger", () => {
 
   it("is configured from the environment and cached", async () => {
     vi.stubEnv("APP_ENV", "development");
+    vi.stubEnv("EMAIL_DRIVER", "fake");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
     vi.stubEnv("LOG_LEVEL", "warn");
     const { getLogger } = await import("@/lib/logger");
 
@@ -148,5 +150,30 @@ describe("getLogger", () => {
     expect(logger.level).toBe("warn");
     expect(logger.bindings()).toMatchObject({ env: "development" });
     expect(getLogger()).toBe(logger);
+  });
+});
+
+describe("Error Reporting format", () => {
+  it("adds the error event fields to a line with a stack", async () => {
+    const { captureLogs } = await import("@/test/capture-logs");
+    const { toLoggableError } = await import("@/lib/errors");
+    const { REPORTED_ERROR_EVENT } = await import("@/lib/logger");
+    const { logger, lines } = captureLogs();
+
+    logger.error({ err: toLoggableError(new Error("boom")) }, "failed");
+    logger.error({ err: new Error("raw") }, "failed");
+    logger.error({ err: { name: "NonError" } }, "no stack");
+    logger.error({ err: null }, "null");
+    logger.info({ count: 1 }, "plain");
+
+    expect(lines[0]).toMatchObject({
+      "@type": REPORTED_ERROR_EVENT,
+      serviceContext: { service: "moliveda-web" },
+      stack_trace: expect.stringContaining("Error: boom") as unknown,
+    });
+    expect(lines[1]).toHaveProperty("stack_trace");
+    for (const line of lines.slice(2)) {
+      expect(line).not.toHaveProperty("@type");
+    }
   });
 });
