@@ -99,3 +99,27 @@ cleanup_policy_file() {
 runtime_sa() {
     echo "${RUNTIME_SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 }
+
+# Production monitoring (MASTERPLAN 4.10), applied by monitoring.sh and checked by check.sh. The
+# definitions live in monitoring/. Every resource is found by its display name (or id), which
+# carries a version like the cleanup policies: bump it when a definition changes, so check.sh
+# reports the old one and monitoring.sh replaces it.
+SITE_HOST="moliveda.dev"
+SERVICE_NAME="moliveda-web"
+NOTIFICATION_CHANNEL_NAME="moliveda-web owner email"
+CONTACT_METRIC="contact_submissions"
+# Custom Monitoring service that holds the SLOs (monitoring/service.json).
+SLO_SERVICE_ID="moliveda-web"
+# Uptime checks: one per path, every 5 minutes from three regions (the minimum).
+UPTIME_VERSION="v1"
+UPTIME_PATHS="/en /ready"
+UPTIME_REGIONS="usa-iowa,europe,south-america"
+# Display-name prefixes of the resources monitoring.sh owns; anything else is never touched.
+ALERT_PREFIX="moliveda-web: "
+UPTIME_PREFIX="moliveda-web uptime "
+DASHBOARD_PREFIX="moliveda-web dashboard"
+
+# Display name of the uptime check for <path>.
+uptime_name() {
+    echo "${UPTIME_PREFIX}$1 ${UPTIME_VERSION}"
+}
