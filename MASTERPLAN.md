@@ -23,7 +23,7 @@ Personal portfolio website of **Mauricio Oliveda**, served at [https://moliveda.
 ### Non-goals (for v1.0.0)
 
 - No database, no CMS, no user accounts, no blog.
-- No newsletter (deferred, see Phase 8).
+- No newsletter, no sign-up, no accessibility statement page and no project case studies (deferred to a later version, see section 12, "Later versions").
 - No Terraform (infrastructure is bootstrapped with documented `gcloud` scripts).
 - No message queue or background worker (one email per submission, sent inline).
 - No outside contributions. This is a personal portfolio: no `CONTRIBUTING.md`, no issue templates.
@@ -231,16 +231,15 @@ client ─► [ nginx gate:8080, basic auth ] ─► [ next app:3000 ]
 
 ### 4.2 Pages and UI (from the Stitch design)
 
-| Route                     | Content                                                                                                                          |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `/[locale]`               | About: headline, summary, role, key technologies.                                                                                |
-| `/[locale]/experience`    | SmartUp and Freelance entries.                                                                                                   |
-| `/[locale]/education`     | UNL degree, Jala bootcamp, language levels, independent studies (French).                                                        |
-| `/[locale]/skills`        | Skills grouped by category with Beginner/Intermediate/Advanced tags, plus contact call to action ("Let's build something good"). |
-| `/[locale]/privacy`       | Privacy notice (LGPD and GDPR), linked from the contact form and the footer.                                                     |
-| `/[locale]/accessibility` | Accessibility statement (Phase 8).                                                                                               |
-| Modal: Contact            | Form plus a copyable email and quick contact actions.                                                                            |
-| Modal: Resume             | PDF viewer, download button, locale-aware.                                                                                       |
+| Route                  | Content                                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `/[locale]`            | About: headline, summary, role, key technologies.                                                                                |
+| `/[locale]/experience` | SmartUp and Freelance entries.                                                                                                   |
+| `/[locale]/education`  | UNL degree, Jala bootcamp, language levels, independent studies (French).                                                        |
+| `/[locale]/skills`     | Skills grouped by category with Beginner/Intermediate/Advanced tags, plus contact call to action ("Let's build something good"). |
+| `/[locale]/privacy`    | Privacy notice (LGPD and GDPR), linked from the contact form and the footer.                                                     |
+| Modal: Contact         | Form plus a copyable email and quick contact actions.                                                                            |
+| Modal: Resume          | PDF viewer, download button, locale-aware.                                                                                       |
 
 Shell (shared layout):
 
@@ -751,12 +750,12 @@ Idempotent scripts and a runbook in `infra/gcp/` (no Terraform). Every step chec
 
 1. Add `moliveda.dev` to Cloudflare (free plan) and change the nameservers at Namecheap to Cloudflare's. The domain stays registered at Namecheap with registrar lock and auto-renew on. Enable DNSSEC in Cloudflare and add the DS record at Namecheap.
 2. Verify the domain for Google Cloud and create the Cloud Run domain mapping for the apex `moliveda.dev` in `us-central1`. Add the records Google provides in Cloudflare as **DNS only** (grey cloud) until the Google-managed certificate is active.
-3. Switch the records to **proxied** (orange cloud). SSL/TLS mode **Full (strict)**, "Always Use HTTPS" on, minimum TLS 1.2.
+3. Switch the records to **proxied** (orange cloud). SSL/TLS mode **Full (strict)**, minimum TLS 1.2. "Always Use HTTPS" stays **off**: Google's domain mapping guide says Cloudflare must not intercept the certificate validation requests, or the managed certificate cannot be issued or renewed. A Redirect Rule sends HTTP to HTTPS instead, except `/.well-known/acme-challenge/*` (`docs/runbooks/domain-and-cloudflare.md`).
 4. `www.moliveda.dev`: a proxied placeholder record plus a Cloudflare **Redirect Rule** (301 to the apex, path and query kept). No second mapping.
 5. **Cache Rules:** locale pages eligible for cache, respecting the origin `Cache-Control` (4.9); bypass `/`, `/api/*`, `/health`, `/ready` and `/.well-known/*`.
 6. **Security:** the free managed WAF ruleset; one **rate-limiting rule** on `POST /api/v1/contact` per IP; a **Transform Rule** (Modify Request Header) that sets `X-Origin-Verify` to the origin secret on every request. Rocket Loader, Email Obfuscation and automatic Web Analytics injection off.
 7. The production `run.app` URL stays enabled for the candidate smoke test; the origin guard answers `403` to anyone without the secret. To rotate the secret: set `ORIGIN_VERIFY_SECRET_PREVIOUS` to the current value and `ORIGIN_VERIFY_SECRET` to the new one, deploy, update the Transform Rule, then remove the previous value.
-8. Email and DNS hygiene: keep Resend's SPF and DKIM records as DNS only; add **DMARC** (`p=none` with reporting first, then `quarantine`); add **CAA** records for the certificate authorities in use (check which one issues the Google-managed certificate for domain mappings); a null MX (`MX 0.`) unless `contact@` should receive replies.
+8. Email and DNS hygiene: keep Resend's SPF and DKIM records as DNS only; add **DMARC** (`p=none` with reporting first, then `quarantine`); add **CAA** records for `pki.goog` and `letsencrypt.org` (Cloud Run issues the mapping certificate from either; Cloudflare adds its own CAA records for Universal SSL); a null MX (`MX 0.`) unless `contact@` should receive replies.
 9. Create the Web Analytics site in Cloudflare and set `NEXT_PUBLIC_CF_BEACON_TOKEN` in the `production` GitHub Environment (manual snippet).
 10. Send a production test message, then run the production smoke test.
 
@@ -894,7 +893,7 @@ Status: built on `feature/complete-phase-4` and checked locally (`npm run verify
 ### Phase 5: Content, modals, contact
 
 - [x] Real content in `messages/{locale}/content/` for four locales, content accessor and schemas, `messages/REVIEW.md`.
-- [ ] Resume modal and the PDF generation job.
+- [x] Resume modal and the PDF generation job.
 - [x] Contact modal, contact service (4.5), Resend adapter with idempotency, Turnstile verifier, rate limit, OpenAPI spec.
 - [x] Privacy notice page in four locales.
 
@@ -940,16 +939,51 @@ Status: built on `feature/complete-phase-5-6` and checked locally; the boxes are
 - [ ] Cloudflare setup and domain mapping (10.6), DMARC, CAA, DNSSEC.
 - [ ] Uptime checks, SLOs, alerts and dashboard (`infra/gcp/monitoring/`, verified by `check.sh`).
 - [ ] Production smoke checks through `https://moliveda.dev`, Lighthouse against the live site in `scheduled.yml`, and removing the `moliveda.dev` exclusion from its link check.
-- [ ] Native review of the French, Spanish and Portuguese text recorded in `messages/REVIEW.md`.
+- [ ] Owner approval of the French, Spanish and Portuguese text recorded in `messages/REVIEW.md` (no native review, owner decision 2026-12-02).
 - [ ] Resend production send test; release `v1.0.0` through `deploy-prod.yml`.
 
 Done when: `https://moliveda.dev` serves all four locales through Cloudflare, analytics receives visits, and the `v1.0.0` release exists.
 
-### Phase 8: After launch (backlog)
+Status: the code and runbooks are built on `feature/complete-phase-7-8` and checked locally; the boxes are ticked once it is merged and the owner has done the console steps. Built:
 
-- [ ] Newsletter (Resend Audiences, double opt-in, unsubscribe, privacy notice update).
-- [ ] Accessibility statement page, mutation testing threshold, design comparison against Stitch, ADRs for the main decisions.
-- [ ] More resume languages, project case studies, project skills in `.claude/skills/`.
+- Cloudflare Web Analytics: the manual snippet (`src/components/layout/cloudflare-analytics.tsx`) at the end of `<body>`, only when `NEXT_PUBLIC_CF_BEACON_TOKEN` is set (production). Edge auto-injection stays off.
+- Smoke test of the public site (`scripts/deploy/smoke.ts public`): probes, the four locales through Cloudflare (`cf-ray`), the enforced CSP and HSTS, no `X-Robots-Tag`, the `www` and `http` redirects, the sitemap, `robots.txt` and `security.txt`. It runs in `build-push-deploy.yml` after production traffic moves and before `deploy-prod.yml` tags the release, so **the domain must be live before the first release**.
+- `scheduled.yml`: Lighthouse against `https://moliveda.dev` (`lighthouserc.live.json`, same budgets as CI), the link check without the `moliveda.dev` exclusion, and a weekly check of the origin certificate (`scripts/deploy/origin-certificate.ts`).
+- Monitoring (`infra/gcp/monitoring/`, `infra/gcp/monitoring.sh`, checked by `check.sh prod`): the owner's email channel (the address is passed at run time and never stored), uptime checks on `/en` and `/ready`, the `contact_submissions` log-based metric, the availability and latency SLOs with burn-rate alerts, the site-down and contact-failure alerts and a dashboard. `gcloud` has no SLO commands, so the service and SLOs use the Monitoring API through `curl`.
+- Runbooks: `domain-and-cloudflare.md`, `monitoring.md`, `contact-delivery.md`.
+
+Decisions and deviations (2026-12-02):
+
+- "Always Use HTTPS" is off, replaced by a Redirect Rule (10.6, step 3), following Google's domain mapping guide.
+- The certificate-expiry alert of 4.10 cannot come from the uptime checks, because they see Cloudflare's edge certificate. The origin certificate is checked weekly by a TLS connection to Google's front end with the site as SNI, and `check.sh prod` checks the mapping's `CertificateProvisioned` condition.
+- The SLOs count every request that reaches Cloud Run (its request metrics carry no path), not only `/ready` and the locale pages. Requests answered from Cloudflare's cache are not counted.
+
+### Phase 8: After launch
+
+- [ ] Project skills in `.claude/skills/`: `verify`, `add-locale-string` and `release` (the last one stops before every Git write).
+- [ ] Mutation testing with StrykerJS on the server-side logic (`src/lib`, the contact feature), weekly in `scheduled.yml`, with a threshold set from the first measurement.
+- [ ] ADRs for the main decisions in `docs/adr/`.
+- [ ] Design comparison against the Stitch reference screens recorded for Phases 4 and 5 (no new screens are generated).
+
+Decisions taken with the owner (2026-12-02): the newsletter, the sign-up, the blog, the accessibility statement page and the project case studies are not built in v1 (see "Later versions"). Translations: the owner approved the `es`, `pt` and `fr` text without a native review (`messages/REVIEW.md`). The resume language links were built in Phase 5, so "more resume languages" is closed.
+
+Status: built on `feature/complete-phase-7-8` and checked locally; the boxes are ticked once merged.
+
+- Project skills: `.claude/skills/verify`, `add-locale-string` and `release` (listed in `AGENTS.md`). `release` can only be started by the owner and pre-approves no Git command.
+- Mutation testing: `@stryker-mutator/core` and `@stryker-mutator/vitest-runner` 10.1.1 (Apache-2.0, development only, no install scripts), `stryker.config.json`, `npm run test:mutation`, weekly in `scheduled.yml` with the report as an artifact. The first run scored **87.95%** (992 killed, 136 survived, about 2.5 minutes); the build fails below **85%**. `scripts/deploy` is left out: its `main()` functions are not unit-tested by design (coverage gates `src/` only), so they would only add survivors. Weakest files to improve first: `src/lib/security-headers.ts` (71%), `src/features/contact/email/create-email-sender.ts` (67%) and `build-email.ts` (77%).
+- ADRs: `docs/adr/` (template and records 0001 to 0010).
+- Design comparison: `docs/design/stitch-comparison.md`. It lists six differences from the Stitch screens that no decision records (F1 to F6); the most visible is F1, the mobile header cutting the name and badge at 390 px. They need owner decisions and were not changed.
+
+### Later versions (2.0 backlog)
+
+Not planned for 1.x. Each item needs its own coding plan, approved Stitch screens (`AGENTS.md`, Mandatory Rule 5) and, where noted, owner decisions before work starts.
+
+| Item                                                     | What it needs first                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Newsletter and sign-up                                   | Topic and frequency, placement, sender address on the Resend domain, double opt-in without a database (signed, expiring confirmation tokens and a new secret), Resend contacts and unsubscribe links, a privacy notice update in four locales. The `AGENTS.md` rule "Never send email to a visitor-supplied address" must be changed by the owner first, only for the opt-in confirmation (the owner agreed to this in principle on 2026-12-02). |
+| Blog                                                     | Content source without a database or CMS (for example MDX per locale), routes, SEO, feeds, and how translations are handled.                                                                                                                                                                                                                                                                                                                     |
+| Accessibility statement page (`/[locale]/accessibility`) | Stitch screens, the statement text in four locales (WCAG 2.2 AA target, known gaps such as the untagged resume PDF, how to report a problem), footer link, sitemap, end-to-end and Lighthouse URLs.                                                                                                                                                                                                                                              |
+| Project case studies                                     | Real project content from the owner (no invented facts or metrics), Stitch screens, routes and content schema.                                                                                                                                                                                                                                                                                                                                   |
 
 ---
 
