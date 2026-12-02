@@ -1,0 +1,20 @@
+{
+  "name": "contact_submissions",
+  "description": "Contact form submissions by outcome (MASTERPLAN 4.10, docs/runbooks/contact-delivery.md).",
+  "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"moliveda-web\" AND jsonPayload.contactOutcome:*",
+  "metricDescriptor": {
+    "metricKind": "DELTA",
+    "valueType": "INT64",
+    "unit": "1",
+    "labels": [
+      {
+        "key": "outcome",
+        "valueType": "STRING",
+        "description": "The contactOutcome field of the log line"
+      }
+    ]
+  },
+  "labelExtractors": {
+    "outcome": "EXTRACT(jsonPayload.contactOutcome)"
+  }
+}

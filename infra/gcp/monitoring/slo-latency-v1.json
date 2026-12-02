@@ -1,0 +1,16 @@
+{
+  "displayName": "moliveda-web latency 95% under 500 ms over 28 days v1",
+  "goal": 0.95,
+  "rollingPeriod": "2419200s",
+  "serviceLevelIndicator": {
+    "requestBased": {
+      "distributionCut": {
+        "distributionFilter": "metric.type=\"run.googleapis.com/request_latencies\" resource.type=\"cloud_run_revision\" resource.label.\"service_name\"=\"moliveda-web\"",
+        "range": {
+          "min": 0,
+          "max": 500
+        }
+      }
+    }
+  }
+}
