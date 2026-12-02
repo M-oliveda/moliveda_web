@@ -180,8 +180,15 @@ jobs:
           done
           # A throwaway value generated for this job only.
           secret="$(openssl rand -hex 32)"
+          # The contact settings are placeholders that only pass the startup check: no request
+          # below reaches Resend or Turnstile. The Turnstile value is Cloudflare's documented
+          # always-pass test secret, and delivered@resend.dev is Resend's test inbox.
           docker run -d --name runner-prod -p 8081:8080 \
-            -e APP_ENV=production -e ORIGIN_VERIFY_SECRET="$secret" moliveda-web:ci
+            -e APP_ENV=production -e ORIGIN_VERIFY_SECRET="$secret" \
+            -e TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA \
+            -e RESEND_API_KEY=ci-placeholder-not-a-key \
+            -e CONTACT_TO_EMAIL=delivered@resend.dev \
+            moliveda-web:ci
           for _ in $(seq 1 30); do
             curl --silent --fail http://127.0.0.1:8081/ready > /dev/null && break
             sleep 1
