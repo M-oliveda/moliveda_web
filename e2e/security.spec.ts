@@ -96,3 +96,21 @@ test("pages carry the security headers", async ({ request }) => {
   const pdf = await request.get("/api/v1/resume/en");
   expect(pdf.headers()["x-frame-options"]).toBe("SAMEORIGIN");
 });
+
+// Cloudflare Web Analytics runs only in builds that set
+// NEXT_PUBLIC_CF_BEACON_TOKEN (production). This build has none, so no page
+// may load the beacon or call Cloudflare (unit tests cover the snippet).
+test("builds without a beacon token load no analytics", async ({ page }) => {
+  const analytics: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("cloudflareinsights.com")) {
+      analytics.push(request.url());
+    }
+  });
+
+  await page.goto("/en");
+  await page.waitForLoadState("networkidle");
+
+  await expect(page.locator("script[data-cf-beacon]")).toHaveCount(0);
+  expect(analytics).toStrictEqual([]);
+});
