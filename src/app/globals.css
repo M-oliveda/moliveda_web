@@ -4,11 +4,12 @@
  * - light `--ring` is `brand-600` (the upstream `brand-300` is 2.17:1 on white);
  * - the base outline uses the ring at full opacity, not `outline-ring/50`;
  * - the custom variants of `shadcn/tailwind.css` are pasted below instead of
- *   importing the `shadcn` CLI package; `tw-animate-css` waits for the dialogs
- *   (Phase 5);
+ *   importing the `shadcn` CLI package; `tw-animate-css` animates the dialogs
+ *   (Phase 5) and its animations are off under `prefers-reduced-motion`;
  * - the `.origin-sidebar` styles are dropped (the Sidebar component is unused).
  */
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -334,4 +335,16 @@
 
 .dark *::-webkit-scrollbar-thumb:hover {
   background-color: hsl(var(--brand-600) / 0.8);
+}
+
+/* Dialog and spinner animations stop for visitors who ask for less motion
+   (WCAG 2.3.3, MASTERPLAN 4.9). framer-motion follows `MotionConfig`. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

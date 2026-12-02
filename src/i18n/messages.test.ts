@@ -44,6 +44,7 @@ describe("loadMessages", () => {
     expect(Object.keys(messages)).toStrictEqual([
       "UI",
       "Metadata",
+      "Privacy",
       "Profile",
       "Experience",
       "Education",

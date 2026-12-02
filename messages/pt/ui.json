@@ -40,7 +40,8 @@
   },
   "footer": {
     "copyright": "© {year} Mauricio Oliveda",
-    "source": "Código-fonte (AGPL-3.0)"
+    "source": "Código-fonte (AGPL-3.0)",
+    "privacy": "Aviso de privacidade"
   },
   "pages": {
     "about": {
@@ -96,5 +97,67 @@
     "range": "{start} – {end}",
     "present": "Atual",
     "expected": "Previsão: {date}"
+  },
+  "resume": {
+    "trigger": "Baixar CV",
+    "title": "Currículo de Mauricio Oliveda",
+    "description": "Veja o currículo, copie o link ou baixe o PDF.",
+    "fileType": "PDF",
+    "preview": "Pré-visualização do currículo",
+    "copyLink": "Copiar link",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar o link. Copie-o da barra de endereços.",
+    "download": "Baixar PDF",
+    "fallback": "Não consegue ver a pré-visualização?",
+    "openInTab": "Abrir o PDF em uma nova aba",
+    "close": "Fechar",
+    "error": "Não foi possível mostrar a pré-visualização.",
+    "pdf": {
+      "experience": "Experiência profissional",
+      "education": "Formação",
+      "skills": "Habilidades",
+      "languages": "Idiomas",
+      "level": "{name} ({level})",
+      "label": "{label}: "
+    }
+  },
+  "contact": {
+    "trigger": "Fale comigo",
+    "iconTrigger": "Envie-me uma mensagem",
+    "title": "Olá",
+    "description": "Envie-me uma mensagem e eu responderei por e-mail. Prefere seu próprio app de e-mail? Copie meu endereço.",
+    "emailLabel": "Meu e-mail",
+    "copyEmail": "Copiar e-mail",
+    "emailCopied": "E-mail copiado",
+    "copyFailed": "Não foi possível copiar o e-mail. Selecione-o acima e copie.",
+    "name": "Seu nome",
+    "namePlaceholder": "ex.: Alex Rivera",
+    "email": "Seu e-mail",
+    "emailPlaceholder": "alex@empresa.com",
+    "message": "Mensagem",
+    "messagePlaceholder": "Conte sobre seu projeto, prazos ou dúvida técnica…",
+    "messageHelp": "Pelo menos 10 caracteres.",
+    "website": "Deixe este campo vazio",
+    "verification": "Verificação de segurança",
+    "privacy": "Sua mensagem é tratada conforme o <link>Aviso de privacidade</link>.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "close": "Fechar",
+    "errors": {
+      "summary": "Revise os campos destacados.",
+      "name": "Digite seu nome em uma única linha (até 100 caracteres).",
+      "email": "Digite um e-mail válido.",
+      "message": "Escreva pelo menos 10 caracteres (até 4.000).",
+      "verification": "Conclua a verificação de segurança e envie de novo.",
+      "rateLimited": "Muitas mensagens da sua conexão. Tente de novo em {minutes, plural, one {# minuto} other {# minutos}}.",
+      "unavailable": "Não foi possível enviar a mensagem agora. Tente em alguns minutos ou copie meu e-mail.",
+      "network": "Parece que você está sem conexão. Verifique sua rede e tente de novo.",
+      "widget": "Não foi possível carregar a verificação de segurança. Copie meu e-mail ou tente mais tarde."
+    },
+    "sent": {
+      "title": "Mensagem enviada",
+      "description": "Obrigado! Vou responder no e-mail que você informou.",
+      "another": "Enviar outra mensagem"
+    }
   }
 }

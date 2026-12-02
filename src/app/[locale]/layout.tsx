@@ -11,6 +11,7 @@ import { SiteShell } from "@/components/layout/site-shell";
 import { toAppLocale } from "@/i18n/locale-param";
 import { pickClientMessages } from "@/i18n/messages";
 import { HTML_LANG, LOCALES } from "@/i18n/routing";
+import { getSiteUrl } from "@/i18n/seo";
 import { getCopyrightYear } from "@/lib/copyright-year";
 
 import type { Metadata } from "next";
@@ -23,12 +24,18 @@ export function generateStaticParams(): { locale: string }[] {
   return LOCALES.map((locale) => ({ locale }));
 }
 
+// Defaults for every page; each page adds its own title, canonical URL and
+// alternates (src/i18n/seo.ts).
 export async function generateMetadata({
   params,
 }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const locale = toAppLocale((await params).locale);
   const t = await getTranslations({ locale, namespace: "Metadata" });
-  return { title: t("title"), description: t("description") };
+  return {
+    metadataBase: new URL(getSiteUrl()),
+    title: t("title"),
+    description: t("description"),
+  };
 }
 
 export default async function LocaleLayout({

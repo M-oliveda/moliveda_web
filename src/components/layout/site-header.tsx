@@ -6,10 +6,12 @@ import { MainNav } from "@/components/layout/main-nav";
 import { PROFILE_IMAGE_SRC } from "@/components/layout/site-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ContactDialog } from "@/features/contact/contact-dialog";
 
 /**
- * Top bar. Desktop: page navigation, language and theme (Stitch desktop
- * screens). Mobile: photo, name and remote status, language and theme
+ * Top bar. Desktop: page navigation, language, theme and, from `xl` (it does
+ * not fit at 1024 px next to the sidebar, which has its own contact button),
+ * "Contact Me" (Stitch desktop screens). Mobile: photo, name and remote status, language and theme
  * (Stitch mobile screens); the pages are in the bottom navigation.
  */
 export function SiteHeader(): React.JSX.Element {
@@ -55,6 +57,7 @@ export function SiteHeader(): React.JSX.Element {
         <div className="flex items-center gap-2">
           <LanguageSwitcher />
           <ThemeToggle />
+          <ContactDialog className="hidden xl:inline-flex" />
         </div>
       </div>
     </header>

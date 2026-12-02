@@ -9,6 +9,20 @@ export const SOURCE_CODE_URL = "https://github.com/M-oliveda/moliveda_web";
 export const GITHUB_URL = "https://github.com/m-oliveda";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/moliveda";
 
+/**
+ * Public email (D17), kept in two parts so it never appears whole in the HTML;
+ * the copy actions and the PDF join it.
+ */
+export const CONTACT_EMAIL_PARTS = {
+  user: "maurioliveda",
+  domain: "gmail.com",
+} as const;
+
+/** The public email, joined from its parts. */
+export function getContactEmail(): string {
+  return `${CONTACT_EMAIL_PARTS.user}@${CONTACT_EMAIL_PARTS.domain}`;
+}
+
 /** The owner's photo (All Rights Reserved, `public/profile/`). */
 export const PROFILE_IMAGE_SRC = "/profile/profile-image.jpeg";
 

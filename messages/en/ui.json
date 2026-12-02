@@ -40,7 +40,8 @@
   },
   "footer": {
     "copyright": "© {year} Mauricio Oliveda",
-    "source": "Source code (AGPL-3.0)"
+    "source": "Source code (AGPL-3.0)",
+    "privacy": "Privacy notice"
   },
   "pages": {
     "about": {
@@ -96,5 +97,67 @@
     "range": "{start} – {end}",
     "present": "Present",
     "expected": "Expected {date}"
+  },
+  "resume": {
+    "trigger": "Download CV",
+    "title": "Resume of Mauricio Oliveda",
+    "description": "Preview the resume, copy its link or download the PDF.",
+    "fileType": "PDF",
+    "preview": "Resume preview",
+    "copyLink": "Copy link",
+    "copied": "Link copied",
+    "copyFailed": "The link could not be copied. Copy it from the address bar instead.",
+    "download": "Download PDF",
+    "fallback": "Can't see the preview?",
+    "openInTab": "Open the PDF in a new tab",
+    "close": "Close",
+    "error": "The preview could not be shown.",
+    "pdf": {
+      "experience": "Professional experience",
+      "education": "Education",
+      "skills": "Skills",
+      "languages": "Languages",
+      "level": "{name} ({level})",
+      "label": "{label}: "
+    }
+  },
+  "contact": {
+    "trigger": "Contact Me",
+    "iconTrigger": "Send me a message",
+    "title": "Say hello",
+    "description": "Send me a message and I will reply by email. Prefer your own mail app? Copy my address.",
+    "emailLabel": "My email address",
+    "copyEmail": "Copy email",
+    "emailCopied": "Email copied",
+    "copyFailed": "The email could not be copied. Select it above and copy it instead.",
+    "name": "Your name",
+    "namePlaceholder": "e.g. Alex Rivera",
+    "email": "Your email",
+    "emailPlaceholder": "alex@company.com",
+    "message": "Message",
+    "messagePlaceholder": "Tell me about your project, timeline or engineering question…",
+    "messageHelp": "At least 10 characters.",
+    "website": "Leave this field empty",
+    "verification": "Security check",
+    "privacy": "Your message is processed as described in the <link>Privacy notice</link>.",
+    "send": "Send",
+    "sending": "Sending…",
+    "close": "Close",
+    "errors": {
+      "summary": "Check the highlighted fields.",
+      "name": "Enter your name, on one line (up to 100 characters).",
+      "email": "Enter a valid email address.",
+      "message": "Write at least 10 characters (up to 4,000).",
+      "verification": "Complete the security check, then send again.",
+      "rateLimited": "Too many messages from your connection. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
+      "unavailable": "The message could not be sent right now. Try again in a few minutes, or copy my email.",
+      "network": "You seem to be offline. Check your connection and try again.",
+      "widget": "The security check could not load. Copy my email instead, or try again later."
+    },
+    "sent": {
+      "title": "Message sent",
+      "description": "Thanks! I will reply to the email address you gave me.",
+      "another": "Send another message"
+    }
   }
 }

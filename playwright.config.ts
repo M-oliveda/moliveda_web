@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 import {
   E2E_ORIGIN_SECRET,
+  E2E_TURNSTILE_SECRET,
   PRODUCTION_PORT,
   PRODUCTION_URL,
 } from "./e2e/production-server";
@@ -36,7 +37,15 @@ export default defineConfig({
   webServer: [
     {
       command: "npm run start",
-      env: { APP_ENV: "local", HOSTNAME: "127.0.0.1", PORT: String(PORT) },
+      env: {
+        APP_ENV: "local",
+        HOSTNAME: "127.0.0.1",
+        PORT: String(PORT),
+        // Every project sends the contact form from 127.0.0.1 to this one
+        // server; the default limit (5 per 10 minutes) would answer the later
+        // browsers with 429. The limit itself is covered by unit tests.
+        RATE_LIMIT_MAX_REQUESTS: "1000",
+      },
       url: `${BASE_URL}/health`,
       reuseExistingServer: !IS_CI,
       timeout: 120_000,
@@ -49,6 +58,10 @@ export default defineConfig({
       env: {
         APP_ENV: "production",
         ORIGIN_VERIFY_SECRET: E2E_ORIGIN_SECRET,
+        // Production refuses to start without the contact settings; this
+        // server only answers the origin guard spec, so no mail is sent.
+        EMAIL_DRIVER: "fake",
+        TURNSTILE_SECRET_KEY: E2E_TURNSTILE_SECRET,
         HOSTNAME: "127.0.0.1",
         PORT: String(PRODUCTION_PORT),
       },

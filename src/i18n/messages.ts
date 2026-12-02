@@ -7,6 +7,7 @@ import type enExperience from "../../messages/en/content/experience.json";
 import type enProfile from "../../messages/en/content/profile.json";
 import type enSkills from "../../messages/en/content/skills.json";
 import type enMetadata from "../../messages/en/metadata.json";
+import type enPrivacy from "../../messages/en/privacy.json";
 import type enUi from "../../messages/en/ui.json";
 
 /**
@@ -17,6 +18,7 @@ import type enUi from "../../messages/en/ui.json";
 export interface IMessages {
   readonly UI: typeof enUi;
   readonly Metadata: typeof enMetadata;
+  readonly Privacy: typeof enPrivacy;
   readonly Profile: typeof enProfile;
   readonly Experience: typeof enExperience;
   readonly Education: typeof enEducation;
@@ -36,11 +38,14 @@ async function load<T>(path: Promise<unknown>): Promise<T> {
 
 /** Imports the files of `locale` and merges them into one messages object. */
 export async function loadMessages(locale: AppLocale): Promise<IMessages> {
-  const [ui, metadata, profile, experience, education, skills] =
+  const [ui, metadata, privacy, profile, experience, education, skills] =
     await Promise.all([
       load<IMessages["UI"]>(import(`../../messages/${locale}/ui.json`)),
       load<IMessages["Metadata"]>(
         import(`../../messages/${locale}/metadata.json`)
+      ),
+      load<IMessages["Privacy"]>(
+        import(`../../messages/${locale}/privacy.json`)
       ),
       load<IMessages["Profile"]>(
         import(`../../messages/${locale}/content/profile.json`)
@@ -58,6 +63,7 @@ export async function loadMessages(locale: AppLocale): Promise<IMessages> {
   return {
     UI: ui,
     Metadata: metadata,
+    Privacy: privacy,
     Profile: profile,
     Experience: experience,
     Education: education,

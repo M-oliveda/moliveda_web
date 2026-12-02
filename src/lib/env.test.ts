@@ -2,14 +2,30 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  DEFAULT_CONTACT_FROM_EMAIL,
   EnvValidationError,
   LOG_LEVELS,
   MIN_ORIGIN_SECRET_BYTES,
   parseEnv,
+  TURNSTILE_TEST_SECRET,
 } from "@/lib/env";
 
 const CURRENT_SECRET = "c".repeat(MIN_ORIGIN_SECRET_BYTES);
 const PREVIOUS_SECRET = "p".repeat(MIN_ORIGIN_SECRET_BYTES);
+
+// The contact keys a deployed service needs with the default Resend driver.
+const CONTACT = {
+  TURNSTILE_SECRET_KEY: "turnstile-secret",
+  RESEND_API_KEY: "re_test",
+  CONTACT_TO_EMAIL: "owner@example.com",
+} as const;
+
+const CONTACT_DEFAULTS = {
+  SITE_URL: undefined,
+  CONTACT_FROM_EMAIL: DEFAULT_CONTACT_FROM_EMAIL,
+  RATE_LIMIT_MAX_REQUESTS: 5,
+  RATE_LIMIT_WINDOW_SECONDS: 600,
+} as const;
 
 function captureError(run: () => unknown): EnvValidationError {
   try {
@@ -24,22 +40,92 @@ function captureError(run: () => unknown): EnvValidationError {
 }
 
 describe("parseEnv", () => {
-  it.each(["local", "development", "preview", "staging"] as const)(
+  it("runs locally with the fake email driver and Turnstile's test secret", () => {
+    expect(parseEnv({ APP_ENV: "local" })).toStrictEqual({
+      APP_ENV: "local",
+      ORIGIN_VERIFY_SECRETS: [],
+      LOG_LEVEL: "info",
+      GCP_PROJECT_ID: undefined,
+      ...CONTACT_DEFAULTS,
+      EMAIL_DRIVER: "fake",
+      RESEND_API_KEY: undefined,
+      CONTACT_TO_EMAIL: undefined,
+      TURNSTILE_SECRET_KEY: TURNSTILE_TEST_SECRET,
+    });
+  });
+
+  it.each(["development", "preview", "staging"] as const)(
     "accepts APP_ENV=%s without origin secrets",
     (appEnv) => {
-      expect(parseEnv({ APP_ENV: appEnv })).toStrictEqual({
+      expect(parseEnv({ APP_ENV: appEnv, ...CONTACT })).toStrictEqual({
         APP_ENV: appEnv,
         ORIGIN_VERIFY_SECRETS: [],
         LOG_LEVEL: "info",
         GCP_PROJECT_ID: undefined,
+        ...CONTACT_DEFAULTS,
+        ...CONTACT,
+        EMAIL_DRIVER: "resend",
       });
     }
   );
+
+  it("needs no Resend keys with the fake driver outside local", () => {
+    const env = parseEnv({
+      APP_ENV: "development",
+      EMAIL_DRIVER: "fake",
+      TURNSTILE_SECRET_KEY: "turnstile-secret",
+    });
+
+    expect(env.EMAIL_DRIVER).toBe("fake");
+    expect(env.RESEND_API_KEY).toBeUndefined();
+  });
+
+  it("requires the Turnstile secret outside local and the Resend keys with Resend", () => {
+    expect(
+      captureError(() => parseEnv({ APP_ENV: "staging" })).keys
+    ).toStrictEqual([
+      "CONTACT_TO_EMAIL",
+      "RESEND_API_KEY",
+      "TURNSTILE_SECRET_KEY",
+    ]);
+    expect(
+      captureError(() => parseEnv({ APP_ENV: "local", EMAIL_DRIVER: "resend" }))
+        .keys
+    ).toStrictEqual(["CONTACT_TO_EMAIL", "RESEND_API_KEY"]);
+  });
+
+  it("reads the contact settings", () => {
+    const env = parseEnv({
+      APP_ENV: "local",
+      NEXT_PUBLIC_SITE_URL: "https://moliveda.dev",
+      CONTACT_FROM_EMAIL: "hello@moliveda.dev",
+      RATE_LIMIT_MAX_REQUESTS: "3",
+      RATE_LIMIT_WINDOW_SECONDS: "60",
+    });
+
+    expect(env.SITE_URL).toBe("https://moliveda.dev");
+    expect(env.CONTACT_FROM_EMAIL).toBe("hello@moliveda.dev");
+    expect(env.RATE_LIMIT_MAX_REQUESTS).toBe(3);
+    expect(env.RATE_LIMIT_WINDOW_SECONDS).toBe(60);
+  });
+
+  it.each([
+    ["NEXT_PUBLIC_SITE_URL", "ftp://moliveda.dev"],
+    ["EMAIL_DRIVER", "smtp"],
+    ["CONTACT_TO_EMAIL", "not-an-email"],
+    ["RATE_LIMIT_MAX_REQUESTS", "0"],
+    ["RATE_LIMIT_WINDOW_SECONDS", "1.5"],
+  ])("rejects an invalid %s", (key, value) => {
+    expect(
+      captureError(() => parseEnv({ APP_ENV: "local", [key]: value })).keys
+    ).toStrictEqual([key]);
+  });
 
   it("ignores origin secrets outside production", () => {
     const env = parseEnv({
       APP_ENV: "staging",
       ORIGIN_VERIFY_SECRET: CURRENT_SECRET,
+      ...CONTACT,
     });
 
     expect(env.ORIGIN_VERIFY_SECRETS).toStrictEqual([]);
@@ -49,6 +135,7 @@ describe("parseEnv", () => {
     const env = parseEnv({
       APP_ENV: "production",
       ORIGIN_VERIFY_SECRET: CURRENT_SECRET,
+      ...CONTACT,
     });
 
     expect(env).toStrictEqual({
@@ -56,6 +143,9 @@ describe("parseEnv", () => {
       ORIGIN_VERIFY_SECRETS: [CURRENT_SECRET],
       LOG_LEVEL: "info",
       GCP_PROJECT_ID: undefined,
+      ...CONTACT_DEFAULTS,
+      ...CONTACT,
+      EMAIL_DRIVER: "resend",
     });
   });
 
@@ -64,6 +154,7 @@ describe("parseEnv", () => {
       APP_ENV: "production",
       ORIGIN_VERIFY_SECRET: CURRENT_SECRET,
       ORIGIN_VERIFY_SECRET_PREVIOUS: PREVIOUS_SECRET,
+      ...CONTACT,
     });
 
     expect(env.ORIGIN_VERIFY_SECRETS).toStrictEqual([
@@ -77,6 +168,7 @@ describe("parseEnv", () => {
       APP_ENV: "production",
       ORIGIN_VERIFY_SECRET: CURRENT_SECRET,
       ORIGIN_VERIFY_SECRET_PREVIOUS: "",
+      ...CONTACT,
     });
 
     expect(env.ORIGIN_VERIFY_SECRETS).toStrictEqual([CURRENT_SECRET]);
@@ -97,7 +189,7 @@ describe("parseEnv", () => {
     ["empty", { ORIGIN_VERIFY_SECRET: "" }],
   ])("rejects production with a %s origin secret", (_label, extra) => {
     const error = captureError(() =>
-      parseEnv({ APP_ENV: "production", ...extra })
+      parseEnv({ APP_ENV: "production", ...CONTACT, ...extra })
     );
 
     expect(error.keys).toStrictEqual(["ORIGIN_VERIFY_SECRET"]);
@@ -110,6 +202,7 @@ describe("parseEnv", () => {
         APP_ENV: "production",
         ORIGIN_VERIFY_SECRET: short,
         ORIGIN_VERIFY_SECRET_PREVIOUS: short,
+        ...CONTACT,
       })
     );
 
@@ -143,6 +236,7 @@ describe("parseEnv", () => {
     const env = parseEnv({
       APP_ENV: "development",
       GCP_PROJECT_ID: "moliveda-gcloudprojects-dev",
+      ...CONTACT,
     });
 
     expect(env.GCP_PROJECT_ID).toBe("moliveda-gcloudprojects-dev");
@@ -168,7 +262,11 @@ describe("parseEnv", () => {
   it("names the failing keys without leaking values", () => {
     const short = "leaky-value";
     const error = captureError(() =>
-      parseEnv({ APP_ENV: "production", ORIGIN_VERIFY_SECRET: short })
+      parseEnv({
+        APP_ENV: "production",
+        ORIGIN_VERIFY_SECRET: short,
+        ...CONTACT,
+      })
     );
 
     expect(error.name).toBe("EnvValidationError");
@@ -187,12 +285,16 @@ describe("getEnv", () => {
 
   it("reads process.env once and caches the result", async () => {
     vi.stubEnv("APP_ENV", "development");
+    vi.stubEnv("EMAIL_DRIVER", "fake");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-secret");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://moliveda.dev");
     const { getEnv } = await import("@/lib/env");
 
     const first = getEnv();
     vi.stubEnv("APP_ENV", "staging");
 
     expect(first.APP_ENV).toBe("development");
+    expect(first.SITE_URL).toBe("https://moliveda.dev");
     expect(getEnv()).toBe(first);
   });
 

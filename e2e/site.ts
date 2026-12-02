@@ -1,4 +1,6 @@
-// Pages, locales and checks shared by the Phase 4 specs (MASTERPLAN section 7).
+// Pages, locales and checks shared by the specs (MASTERPLAN section 7).
+
+import type { Locator } from "@playwright/test";
 
 export const LOCALES = ["en", "es", "pt", "fr"] as const;
 
@@ -7,6 +9,7 @@ export const PAGES = [
   { name: "experience", path: "/experience" },
   { name: "education", path: "/education" },
   { name: "skills", path: "/skills" },
+  { name: "privacy", path: "/privacy" },
 ] as const;
 
 export const THEMES = ["light", "dark"] as const;
@@ -20,6 +23,25 @@ export const AXE_TAGS = [
   "wcag22aa",
   "best-practice",
 ];
+
+/**
+ * Resolves once every finite animation inside the element has finished, so
+ * axe measures the final colors and not a frame of a fade or zoom. Endless
+ * ones (the skeleton's pulse) never finish and are skipped.
+ */
+export async function waitForAnimations(locator: Locator): Promise<void> {
+  await locator.evaluate((element) =>
+    Promise.all(
+      element
+        .getAnimations({ subtree: true })
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().iterations !== Infinity
+        )
+        .map((animation) => animation.finished.catch(() => undefined))
+    )
+  );
+}
 
 /** Below this width the shell uses the top bar and the bottom navigation. */
 export const DESKTOP_MIN_WIDTH = 1024;

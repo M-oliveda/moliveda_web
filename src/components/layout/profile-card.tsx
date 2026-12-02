@@ -9,6 +9,8 @@ import {
   PROFILE_IMAGE_SRC,
 } from "@/components/layout/site-links";
 import { Badge } from "@/components/ui/badge";
+import { ContactDialog } from "@/features/contact/contact-dialog";
+import { ResumeDialog } from "@/features/resume/resume-dialog";
 import { useProfile } from "@/i18n/content";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
@@ -20,7 +22,8 @@ export type ProfileCardProps = Readonly<{
 /**
  * Identity block of the desktop sidebar and the mobile About page (Stitch
  * "About"): photo, name, title (D7), remote badge, location, primary track
- * (Appendix B) and profile links.
+ * (Appendix B), profile links, the resume download and the contact button
+ * (Stitch "Privacy Notice" sidebar).
  */
 export function ProfileCard({
   className,
@@ -85,30 +88,43 @@ export function ProfileCard({
           />
         </div>
       </div>
-      <nav aria-label={t("links")}>
-        <ul className="flex items-center gap-2">
-          <li>
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              aria-label={t("github")}
-              className={buttonVariants({ variant: "ghost", size: "icon" })}
-            >
-              <GitHubIcon className="size-5" />
-            </a>
-          </li>
-          <li>
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              aria-label={t("linkedin")}
-              className={buttonVariants({ variant: "ghost", size: "icon" })}
-            >
-              <LinkedInIcon className="size-5" />
-            </a>
-          </li>
-        </ul>
-      </nav>
+      <div className="flex flex-col gap-4">
+        <nav
+          aria-label={t("links")}
+          className="self-center"
+        >
+          <ul className="flex items-center gap-2">
+            <li>
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                aria-label={t("github")}
+                className={buttonVariants({ variant: "ghost", size: "icon" })}
+              >
+                <GitHubIcon className="size-5" />
+              </a>
+            </li>
+            <li>
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                aria-label={t("linkedin")}
+                className={buttonVariants({ variant: "ghost", size: "icon" })}
+              >
+                <LinkedInIcon className="size-5" />
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <ResumeDialog className="flex-1" />
+          <ContactDialog
+            variant="outline"
+            iconOnly
+          />
+        </div>
+      </div>
     </div>
   );
 }

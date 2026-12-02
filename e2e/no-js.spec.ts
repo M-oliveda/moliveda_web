@@ -29,3 +29,17 @@ test("the language links work without JavaScript", async ({ page }) => {
   await expect(page).toHaveURL(/\/pt\/skills$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
 });
+
+test("the resume and contact buttons are links without JavaScript", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/en");
+
+  await expect(
+    page.getByRole("link", { name: "Download CV" }).first()
+  ).toHaveAttribute("href", "/api/v1/resume/en");
+  await expect(
+    page.getByRole("banner").getByRole("link", { name: "Contact Me" })
+  ).toHaveAttribute("href", /linkedin\.com/);
+});

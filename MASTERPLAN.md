@@ -358,9 +358,9 @@ The complete variable list is in `README.md`.
 
 - Validate all input with Zod on the server, even if the client already did. Modules that touch secrets start with `import "server-only"`.
 - Security headers are built by a pure, tested function in `src/lib/security-headers.ts` and sent from `next.config.ts` (`poweredByHeader: false`): `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin`, `X-Frame-Options: DENY`.
-- CSP: `default-src 'self'`; `script-src 'self'` + `https://challenges.cloudflare.com` + `https://static.cloudflareinsights.com`; `frame-src 'self' https://challenges.cloudflare.com`; `connect-src 'self' https://cloudflareinsights.com`; `object-src 'self'` (PDF); `base-uri 'self'`; `form-action 'self'`; `frame-ancestors 'none'`. `'unsafe-eval'` only under `next dev`. It ships as `Content-Security-Policy-Report-Only` in development and staging first, reporting to `POST /api/v1/csp-report` (rate limited, size limited, logged at `warn`), and is enforced in production once the reports are clean. Nonce-based CSP is evaluated in Phase 6; nonces force dynamic rendering, so any remaining `'unsafe-inline'` is documented as a known gap.
+- CSP: `default-src 'self'`; `script-src 'self'` + `https://challenges.cloudflare.com` + `https://static.cloudflareinsights.com`; `frame-src 'self' https://challenges.cloudflare.com`; `connect-src 'self' https://cloudflareinsights.com`; `object-src 'self'` (PDF); `base-uri 'self'`; `form-action 'self'`; `frame-ancestors 'none'`. `'unsafe-eval'` only under `next dev`. It ships as `Content-Security-Policy-Report-Only` in development and staging first, reporting to `POST /api/v1/csp-report` (rate limited, size limited, logged at `warn`), and is enforced in production once the reports are clean. Nonces are not used (owner decision, Phase 6): they force dynamic rendering, so `script-src` and `style-src` keep `'unsafe-inline'`, documented as a known gap in the README.
 - Cloudflare features that inject or rewrite scripts (Rocket Loader, Email Obfuscation, automatic Web Analytics injection) stay off, because the CSP would block them.
-- `next-themes` (Phase 3) injects one inline script that sets the theme class before the first paint. The Phase 6 CSP must allow it with a hash or nonce, or list `'unsafe-inline'` as a known gap.
+- `next-themes` (Phase 3) injects one inline script that sets the theme class before the first paint. The Phase 6 CSP allows it through `'unsafe-inline'` (see above).
 - **Client IP for rate limiting:** in production, `CF-Connecting-IP`, trusted only on requests that passed the origin guard. Behind the gate, `X-Real-IP` set by NGINX from the rightmost `X-Forwarded-For` entry. Earlier `X-Forwarded-For` entries are never trusted. Tested with crafted headers.
 - **Origin guard:** in production, every request except `/health` and `/ready` must carry `X-Origin-Verify` matching `ORIGIN_VERIFY_SECRET` (or `ORIGIN_VERIFY_SECRET_PREVIOUS` during a rotation), otherwise `403` with no body. The comparison is constant-time and the header is redacted from logs. Outside production the guard is off, so the gate and local runs are unaffected.
 - `.dev` domains are HSTS-preloaded, so HTTPS is mandatory everywhere on `moliveda.dev`.
@@ -374,7 +374,7 @@ The complete variable list is in `README.md`.
 - SEO: per-locale titles and descriptions, canonical, `hreflang`, `sitemap.ts` (4 locales × 5 pages), `robots.ts`, Open Graph and Twitter images per locale, JSON-LD `ProfilePage` with a `Person` main entity (`sameAs` LinkedIn and GitHub, `knowsLanguage`, `alumniOf`).
 - Accessibility: **WCAG 2.2 AA**, one `<h1>` per page, a single `<main>`, skip link, visible focus with at least 3:1 contrast that is never hidden under the top bar or the bottom navigation, target size at least 24 px, dialog focus management from the component primitives, never color alone for meaning, `prefers-reduced-motion` respected.
 - Performance: `next/image` (AVIF/WebP, `qualities` set, as Next.js 16 requires) with explicit sizes, `next/font`, Server Components by default (`"use client"` only for the shell interactions, the form, dialogs, theme and language switcher), lazy-load the PDF modal and Turnstile, `LazyMotion` for animation. Static pages send `Cache-Control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400` so Cloudflare serves them.
-- Budgets: Lighthouse (mobile, production build, all pages in `en` and `fr`): Accessibility, Best Practices and SEO 100 and CLS under 0.05 **fail** CI; Performance ≥ 95, LCP < 2.5 s and TBT < 200 ms **warn**. Route JavaScript is tracked by a size check in CI from Phase 1, measured first on the blank scaffold (the reference project's blank Next.js 16 page already shipped about 170 kB gzip). Budget per locale page: 160 kB in Phase 3 (155.0 kB measured), 192 kB from Phase 4 (185.8 kB measured with the origin-ui components); the skills pages 200 kB from Phase 5 (195.5 kB measured with the Base UI Tabs, owner decision).
+- Budgets: Lighthouse (mobile, production build, all pages in `en` and `fr`): Accessibility, Best Practices and SEO 100 and CLS under 0.05 **fail** CI; Performance ≥ 95, LCP < 2.5 s and TBT < 200 ms **warn**. Route JavaScript is tracked by a size check in CI from Phase 1, measured first on the blank scaffold (the reference project's blank Next.js 16 page already shipped about 170 kB gzip). Budget per locale page: 160 kB in Phase 3 (155.0 kB measured), 192 kB from Phase 4 (185.8 kB measured with the origin-ui components); the skills pages 200 kB from Phase 5 (195.5 kB measured with the Base UI Tabs, owner decision); the education pages 200 kB from Phase 5 (193.6 kB measured, owner decision).
 
 ### 4.10 Observability
 
@@ -412,6 +412,7 @@ moliveda_web/
 │   │   ├── deploy-prod.yml        # reusable: main → production, then tag and GitHub Release
 │   │   ├── cleanup-preview.yml    # PR closed: delete the preview service (its images expire by policy)
 │   │   ├── scheduled.yml          # weekly: full browser matrix, live Lighthouse, link check, audit, stale previews
+│   │   ├── codeql.yml             # CodeQL (advanced setup): TypeScript and workflows
 │   │   └── scorecard.yml          # OpenSSF Scorecard
 │   ├── CODEOWNERS
 │   ├── dependabot.yml             # npm, github-actions, docker
@@ -687,19 +688,20 @@ Every workflow sets `permissions: contents: read` at the top and widens it per j
 
 GitHub Environments: `develop`, `preview`, `staging`, `production`. **Deployment branch policies:** `production` only from `main`, `staging` only from `release/*`, `develop` only from `develop`. `preview` allows `refs/pull/*/merge`, because GitHub matches the rule against `GITHUB_REF` and a `pull_request` run that is not merged has the merge ref `refs/pull/<number>/merge`, not the head branch. It also allows `develop` (a merged pull request's closing event has the base branch as `GITHUB_REF`) and `main` (`scheduled.yml` deletes stale previews). The `feature/*` and `hotfix/*` rules are still set but match no deploy run. The merge-ref rule admits every pull request, forks included, so the workflows' fork guard is what keeps fork pull requests out. `production` also has the owner as required reviewer. `APP_ENV=development` uses the `develop` environment.
 
-| Kind     | Name                                                                                    | Scope                                                                         |
-| -------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Secret   | `BASIC_AUTH_USERNAME`, `BASIC_AUTH_PASSWORD`                                            | `develop`, `preview`, `staging` (the same login in all three, owner decision) |
-| Secret   | `RESEND_API_KEY`                                                                        | `staging`, `production`                                                       |
-| Secret   | `TURNSTILE_SECRET_KEY`                                                                  | `staging`, `production`                                                       |
-| Secret   | `ORIGIN_VERIFY_SECRET`, `ORIGIN_VERIFY_SECRET_PREVIOUS`                                 | `production` (`PREVIOUS` only while rotating)                                 |
-| Variable | `GCP_PROJECT_ID`                                                                        | per environment                                                               |
-| Variable | `GCP_PROJECT_NUMBER`                                                                    | per environment                                                               |
-| Variable | `GCP_REGION`                                                                            | repository (`us-central1`)                                                    |
-| Variable | `GCP_WORKLOAD_IDENTITY_PROVIDER`                                                        | per environment                                                               |
-| Variable | `GCP_SERVICE_ACCOUNT`                                                                   | per environment                                                               |
-| Variable | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_CF_BEACON_TOKEN` | per environment                                                               |
-| Variable | `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`, `EMAIL_DRIVER`                                | per environment                                                               |
+| Kind     | Name                                                                                | Scope                                                                         |
+| -------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Secret   | `BASIC_AUTH_USERNAME`, `BASIC_AUTH_PASSWORD`                                        | `develop`, `preview`, `staging` (the same login in all three, owner decision) |
+| Secret   | `RESEND_API_KEY`                                                                    | `staging`, `production`                                                       |
+| Secret   | `TURNSTILE_SECRET_KEY`                                                              | `staging`, `production`                                                       |
+| Secret   | `ORIGIN_VERIFY_SECRET`, `ORIGIN_VERIFY_SECRET_PREVIOUS`                             | `production` (`PREVIOUS` only while rotating)                                 |
+| Variable | `GCP_PROJECT_ID`                                                                    | per environment                                                               |
+| Variable | `GCP_PROJECT_NUMBER`                                                                | per environment                                                               |
+| Variable | `GCP_REGION`                                                                        | repository (`us-central1`)                                                    |
+| Variable | `GCP_WORKLOAD_IDENTITY_PROVIDER`                                                    | per environment                                                               |
+| Variable | `GCP_SERVICE_ACCOUNT`                                                               | per environment                                                               |
+| Secret   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (public in the bundle; a secret by owner decision) | `staging`, `production`                                                       |
+| Variable | `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CF_BEACON_TOKEN`                               | per environment                                                               |
+| Variable | `CONTACT_FROM_EMAIL`, `CONTACT_TO_EMAIL`, `EMAIL_DRIVER`                            | per environment                                                               |
 
 There is no Google Secret Manager. Runtime secrets are GitHub Environment secrets, written into the Cloud Run environment file at deploy time. `ORIGIN_VERIFY_SECRET` and `ORIGIN_VERIFY_SECRET_PREVIOUS` belong to `production` only. The production smoke test reads `ORIGIN_VERIFY_SECRET` from that environment. Rotation steps are in `docs/runbooks/secret-rotation.md`.
 
@@ -891,7 +893,7 @@ Status: built on `feature/complete-phase-4` and checked locally (`npm run verify
 
 ### Phase 5: Content, modals, contact
 
-- [ ] Real content in `messages/{locale}/content/` for four locales, content accessor and schemas, `messages/REVIEW.md`.
+- [x] Real content in `messages/{locale}/content/` for four locales, content accessor and schemas, `messages/REVIEW.md`.
 - [ ] Resume modal and the PDF generation job.
 - [ ] Contact modal, contact service (4.5), Resend adapter with idempotency, Turnstile verifier, rate limit, OpenAPI spec.
 - [ ] Privacy notice page in four locales.
@@ -905,6 +907,13 @@ Status: in progress on `feature/complete-phase-5`. Decisions taken with the owne
 - Client Components receive only the `UI` namespace (`pickClientMessages`); the content is rendered on the server and never sent to the browser twice.
 - Skill icons: technology marks from `simple-icons` (CC0 package, marks are their owners' trademarks, `THIRD_PARTY_NOTICES.md`) drawn in `currentColor`; lucide icons for SQL, NoSQL, RESTful APIs and CI/CD; the language switcher's flags for the spoken languages. Shown on the About and Skills pages.
 - The skills page keeps the Stitch tabs, with "All" as the default so every group shows without JavaScript. The tab panel draws the focus ring. The keyboard walk checks that an element taller than the space between the bars starts below the top bar and is not hidden (WCAG 2.4.11).
+- Modals, resume and privacy (built on `feature/complete-phase-5-6`, checked locally; the boxes are ticked once merged and a real send is verified in staging). The reference screens are the newer Stitch set: contact `e8ec47da…`, `e5db87ae…`, `ff01af01…`; resume `b045b4cb…`, `a76c43c0…`; privacy `cf69e9b6…`, `ebe4f9b7…`, `70ad9c3c…`.
+  - **Resume PDFs replace A5's print route and CI job** (owner decision): `GET /api/v1/resume/{locale}` renders the PDF with `@react-pdf/renderer` from `src/i18n/content.ts`, prerendered at build time for each locale (`generateStaticParams` and `"use cache"`). The layout follows the owner's original resume (`public/OlivedaMauricio_Resume.pdf`, kept for now and not linked). Static Space Grotesk files come from `@fontsource/space-grotesk` (OFL), because react-pdf cannot use variable fonts. react-pdf does not tag PDFs (README "Known gaps"). Every locale has its own PDF, so the English fallback of 4.6 is not needed.
+  - The resume dialog embeds the PDF with `<object>`, a skeleton underneath and a link to open it in a new tab; the file size, zoom and page count of the Stitch screen are dropped.
+  - "Download CV" and "Contact Me" are links (the PDF, the LinkedIn profile) until JavaScript runs; then they open their dialog. The dialogs, Base UI's dialog runtime, the form, React Hook Form and the Zod schemas load on first use (`LazyDialogTrigger`), which keeps about 21 kB gzip off every page. The top-bar "Contact Me" shows from `xl`, because it does not fit at 1024 px next to the sidebar, which has its own contact button.
+  - Contact API as in 4.5, with these choices: `EMAIL_DRIVER` defaults to `fake` locally and to `resend` elsewhere; `TURNSTILE_SECRET_KEY` is required outside local; local runs accept loopback origins and skip the Turnstile hostname and action checks (Cloudflare's test keys do not return them). Resend is called over its REST API with `fetch` (no SDK). The OpenAPI description is `docs/api/openapi.json` (JSON, generated by `npm run openapi`, checked by a test).
+  - Copy feedback is an inline status message, not a toast, so Sonner and Tooltip are not ported. Ported: Dialog, Field, Label, Input, Textarea, Spinner, Skeleton, Alert and Table.
+  - Privacy notice: messages are kept at most 6 months; the processors are Resend, Cloudflare and Google Cloud (owner). The MIT text, terms of service and response deadlines of the Stitch screen are dropped.
 
 ### Phase 6: Hardening
 
@@ -913,6 +922,18 @@ Status: in progress on `feature/complete-phase-5`. Decisions taken with the owne
 - [ ] Lighthouse budgets on all pages, Error Reporting format, OpenTelemetry to Cloud Trace, CodeQL and Scorecard.
 
 Done when: Lighthouse meets the blocking budgets on all pages and the headers are verified.
+
+Status: built on `feature/complete-phase-5-6` and checked locally; the boxes are ticked once merged and CI (Lighthouse included) passes. Decisions taken with the owner:
+
+- **No CSP nonces:** they would force every page to render per request, which disables static pages, Partial Prerendering and Cloudflare's cache. `'unsafe-inline'` stays in `script-src` and `style-src` (README "Known gaps"); every other directive is as in 4.8.
+- Headers come from `src/lib/security-headers.ts` through `next.config.ts`, per `APP_ENV` build argument: the CSP is enforced in production and report-only in development, preview, staging and local; development, preview and staging also send `X-Robots-Tag: noindex, nofollow`. The resume PDF route allows same-origin framing for the dialog's `<object>`.
+- `e2e/security.spec.ts` fails on any `securitypolicyviolation` event while loading every page, opening the dialogs and sending the form, and checks the headers.
+- SEO: metadata, canonical and reciprocal `hreflang` (`pt-BR`, `x-default` on English) from `src/i18n/seo.ts`; `sitemap.ts`, `robots.ts`, generated Open Graph images per locale, JSON-LD `ProfilePage` on the About page and `/.well-known/security.txt`, covered by `e2e/seo.spec.ts`.
+- Lighthouse CI checks the five pages in English and French on every CI run.
+- Errors are logged with the Error Reporting fields (`@type`, `stack_trace`, `serviceContext`, `toErrorReportingFields` in `src/lib/logger.ts`).
+- Traces: OpenTelemetry spans to Google's OTLP endpoint (`https://telemetry.googleapis.com/v1/traces`, which replaces the deprecated Cloud Trace exporter) from deployed services only, sampling about 10% of new traces to stay in the free tier. A tracing failure is logged and never stops the site.
+- **CodeQL uses advanced setup** (`codeql.yml`, owner decision): GitHub's default setup scans only "the default branch, or any protected branch" and does not say whether ruleset-protected `develop` counts, and a workflow keeps the actions pinned. It analyzes `javascript-typescript` and `actions` with no build, on pushes and pull requests to `main` and `develop` and weekly. Default setup must stay off, because enabling it disables the workflow.
+- Scorecard (`scorecard.yml`) publishes its results, so it follows the scorecard-action workflow restrictions and runs only on pushes to `main` and weekly; its first run happens after the next merge into `main`. Neither workflow is part of `CI passed`.
 
 ### Phase 7: Production launch
 

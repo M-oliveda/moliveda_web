@@ -12,6 +12,8 @@ import type {
   IProfile,
   ISkills,
 } from "@/i18n/content-schema";
+import { loadMessages } from "@/i18n/messages";
+import type { AppLocale } from "@/i18n/routing";
 import type { z } from "@/lib/zod";
 
 /**
@@ -74,6 +76,32 @@ export function useEducation(): IEducation {
 /** Skill groups, spoken languages and the contact text of the skills page. */
 export function useSkills(): ISkills {
   return parseContent(SKILLS_SCHEMA, useMessages().Skills, "Skills");
+}
+
+/** Every content namespace of one locale, validated. */
+export interface IContent {
+  readonly profile: IProfile;
+  readonly experience: IExperience;
+  readonly education: IEducation;
+  readonly skills: ISkills;
+}
+
+/**
+ * Reads the content of `locale` outside a React render: the resume PDF and the
+ * structured data, which have no next-intl request context.
+ */
+export async function loadContent(locale: AppLocale): Promise<IContent> {
+  const messages = await loadMessages(locale);
+  return {
+    profile: parseContent(PROFILE_SCHEMA, messages.Profile, "Profile"),
+    experience: parseContent(
+      EXPERIENCE_SCHEMA,
+      messages.Experience,
+      "Experience"
+    ),
+    education: parseContent(EDUCATION_SCHEMA, messages.Education, "Education"),
+    skills: parseContent(SKILLS_SCHEMA, messages.Skills, "Skills"),
+  };
 }
 
 /**
