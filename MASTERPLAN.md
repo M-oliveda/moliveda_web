@@ -851,7 +851,7 @@ Done when: `npm run verify` and `docker compose up --build` pass on a blank app,
 
 Done when: a push to `develop` deploys to development behind the gate and prints the URL, and a PR gets a gated preview that is deleted on close.
 
-Status: the code for every task above is built and checked locally (`npm run verify`, `actionlint`, `shellcheck`; the scripts are tested against a fake `gcloud` and fake HTTP). The boxes are ticked once the owner has run the bootstrap, set the GitHub settings and seen the first preview and development deploys (`docs/runbooks/first-deploy.md`). The origin guard, `env.ts`, `/ready` and `instrumentation.node.ts` were brought forward from Phase 3, because the deploys need them.
+Status: done. The code is checked locally (`npm run verify`, `actionlint`, `shellcheck`; the scripts are tested against a fake `gcloud` and fake HTTP), and the boxes were ticked after the owner ran the bootstrap, set the GitHub settings and saw the first preview and development deploys (`docs/runbooks/first-deploy.md`). The origin guard, `env.ts`, `/ready` and `instrumentation.node.ts` were brought forward from Phase 3, because the deploys need them.
 
 ### Phase 3: i18n foundation and shell
 
@@ -861,7 +861,7 @@ Status: the code for every task above is built and checked locally (`npm run ver
 
 Done when: `/` redirects correctly for each `Accept-Language`, the probes are tested, and a missing key fails the build.
 
-Status: built on `feature/complete-phase-3` and checked locally (`npm run verify` and the Playwright Chromium projects in the containers). The boxes are ticked once it is merged. Decisions taken with the owner:
+Status: done, built on `feature/complete-phase-3` and merged into `develop`. Decisions taken with the owner:
 
 - `GCP_PROJECT_ID` is passed to the app for the Cloud Logging trace field (4.10).
 - The `NEXT_LOCALE` cookie lasts one year (`SameSite=Lax`, `Secure` outside local runs).
@@ -878,7 +878,7 @@ Status: built on `feature/complete-phase-3` and checked locally (`npm run verify
 
 Done when: the pages match the design at mobile and desktop widths, axe and the keyboard walk pass in both themes.
 
-Status: built on `feature/complete-phase-4` and checked locally (`npm run verify`, `npm run check:bundle`, the Playwright Chromium projects in the `e2e` container, the `runner` image answering `/health`). The boxes are ticked once it is merged. Decisions taken with the owner:
+Status: done, built on `feature/complete-phase-4` and merged into `develop`. Decisions taken with the owner:
 
 - The design reference is the Stitch project "Modern Portfolio Design System": desktop About, Experience, Education and Skills & Contact ("Developer Portfolio" screens), the four mobile screens and About (Dark Mode). Agents ask for the reference screens before assuming a design (`AGENTS.md`, Mandatory Rule 5).
 - origin-ui components are copied, then changed only where 2.4 requires it (opaque focus ring with an offset, no `dark:` color overrides, status colors not used as text). `check:design` now also rejects translucent rings and status-colored text.
@@ -899,15 +899,15 @@ Status: built on `feature/complete-phase-4` and checked locally (`npm run verify
 
 Done when: the contact end-to-end test passes with fake email, and a real send is verified once in staging.
 
-Status: in progress on `feature/complete-phase-5`. Decisions taken with the owner:
+Status: built on `feature/complete-phase-5` and `feature/complete-phase-5-6` and merged into `develop`. The contact end-to-end test passes with fake email; the real send is verified on the `release/1.0.0` staging deploy. Decisions taken with the owner:
 
 - Reference screens: the Stitch "Contact Modal (Say Hello)", "Resume Preview & Download Modal" and "Privacy & Terms" screens, plus the mobile and dark versions generated for this phase (contact `e8ec47da…`, `e5db87ae…`; resume `b045b4cb…`, `a76c43c0…`; privacy `cf69e9b6…`, `ebe4f9b7…`). The contact form keeps the API of 4.5 (D8, D9) with the Stitch layout; the resume modal drops zoom, page count, print and the date; the privacy page drops the MIT text, the terms of service and the response deadlines.
 - Content (step 5.1): `messages/{locale}/content/` holds the profile, experience, education and skills, read only through `src/i18n/content.ts` and validated by `src/i18n/content-schema.ts`. `messages.ts` may also import those files (scoped ESLint exception). The name is "Mauricio Oliveda" everywhere.
 - Client Components receive only the `UI` namespace (`pickClientMessages`); the content is rendered on the server and never sent to the browser twice.
 - Skill icons: technology marks from `simple-icons` (CC0 package, marks are their owners' trademarks, `THIRD_PARTY_NOTICES.md`) drawn in `currentColor`; lucide icons for SQL, NoSQL, RESTful APIs and CI/CD; the language switcher's flags for the spoken languages. Shown on the About and Skills pages.
 - The skills page keeps the Stitch tabs, with "All" as the default so every group shows without JavaScript. The tab panel draws the focus ring. The keyboard walk checks that an element taller than the space between the bars starts below the top bar and is not hidden (WCAG 2.4.11).
-- Modals, resume and privacy (built on `feature/complete-phase-5-6`, checked locally; the boxes are ticked once merged and a real send is verified in staging). The reference screens are the newer Stitch set: contact `e8ec47da…`, `e5db87ae…`, `ff01af01…`; resume `b045b4cb…`, `a76c43c0…`; privacy `cf69e9b6…`, `ebe4f9b7…`, `70ad9c3c…`.
-  - **Resume PDFs replace A5's print route and CI job** (owner decision): `GET /api/v1/resume/{locale}` renders the PDF with `@react-pdf/renderer` from `src/i18n/content.ts`, prerendered at build time for each locale (`generateStaticParams` and `"use cache"`). The layout follows the owner's original resume (`public/OlivedaMauricio_Resume.pdf`, kept for now and not linked). Static Space Grotesk files come from `@fontsource/space-grotesk` (OFL), because react-pdf cannot use variable fonts. react-pdf does not tag PDFs (README "Known gaps"). Every locale has its own PDF, so the English fallback of 4.6 is not needed.
+- Modals, resume and privacy (built on `feature/complete-phase-5-6`, merged into `develop`). The reference screens are the newer Stitch set: contact `e8ec47da…`, `e5db87ae…`, `ff01af01…`; resume `b045b4cb…`, `a76c43c0…`; privacy `cf69e9b6…`, `ebe4f9b7…`, `70ad9c3c…`.
+  - **Resume PDFs replace A5's print route and CI job** (owner decision): `GET /api/v1/resume/{locale}` renders the PDF with `@react-pdf/renderer` from `src/i18n/content.ts`, prerendered at build time for each locale (`generateStaticParams` and `"use cache"`). The layout follows the owner's original resume; that PDF was removed from `public/` before release 1.0.0, because the generated PDFs replace it. Static Space Grotesk files come from `@fontsource/space-grotesk` (OFL), because react-pdf cannot use variable fonts. react-pdf does not tag PDFs (README "Known gaps"). Every locale has its own PDF, so the English fallback of 4.6 is not needed.
   - The resume dialog embeds the PDF with `<object>`, a skeleton underneath and a link to open it in a new tab; the file size, zoom and page count of the Stitch screen are dropped.
   - "Download CV" and "Contact Me" are links (the PDF, the LinkedIn profile) until JavaScript runs; then they open their dialog. The dialogs, Base UI's dialog runtime, the form, React Hook Form and the Zod schemas load on first use (`LazyDialogTrigger`), which keeps about 21 kB gzip off every page. The top-bar "Contact Me" shows from `xl`, because it does not fit at 1024 px next to the sidebar, which has its own contact button.
   - Contact API as in 4.5, with these choices: `EMAIL_DRIVER` defaults to `fake` locally and to `resend` elsewhere; `TURNSTILE_SECRET_KEY` is required outside local; local runs accept loopback origins and skip the Turnstile hostname and action checks (Cloudflare's test keys do not return them). Resend is called over its REST API with `fetch` (no SDK). The OpenAPI description is `docs/api/openapi.json` (JSON, generated by `npm run openapi`, checked by a test).
@@ -922,7 +922,7 @@ Status: in progress on `feature/complete-phase-5`. Decisions taken with the owne
 
 Done when: Lighthouse meets the blocking budgets on all pages and the headers are verified.
 
-Status: built on `feature/complete-phase-5-6` and checked locally; the boxes are ticked once merged and CI (Lighthouse included) passes. Decisions taken with the owner:
+Status: done, built on `feature/complete-phase-5-6` and merged into `develop` with CI (Lighthouse included) passing. Decisions taken with the owner:
 
 - **No CSP nonces:** they would force every page to render per request, which disables static pages, Partial Prerendering and Cloudflare's cache. `'unsafe-inline'` stays in `script-src` and `style-src` (README "Known gaps"); every other directive is as in 4.8.
 - Headers come from `src/lib/security-headers.ts` through `next.config.ts`, per `APP_ENV` build argument: the CSP is enforced in production and report-only in development, preview, staging and local; development, preview and staging also send `X-Robots-Tag: noindex, nofollow`. The resume PDF route allows same-origin framing for the dialog's `<object>`.
@@ -939,12 +939,12 @@ Status: built on `feature/complete-phase-5-6` and checked locally; the boxes are
 - [ ] Cloudflare setup and domain mapping (10.6), DMARC, CAA, DNSSEC.
 - [ ] Uptime checks, SLOs, alerts and dashboard (`infra/gcp/monitoring/`, verified by `check.sh`).
 - [ ] Production smoke checks through `https://moliveda.dev`, Lighthouse against the live site in `scheduled.yml`, and removing the `moliveda.dev` exclusion from its link check.
-- [ ] Owner approval of the French, Spanish and Portuguese text recorded in `messages/REVIEW.md` (no native review, owner decision 2026-12-02).
+- [x] Owner approval of the French, Spanish and Portuguese text recorded in `messages/REVIEW.md` (no native review, owner decision 2026-12-02).
 - [ ] Resend production send test; release `v1.0.0` through `deploy-prod.yml`.
 
 Done when: `https://moliveda.dev` serves all four locales through Cloudflare, analytics receives visits, and the `v1.0.0` release exists.
 
-Status: the code and runbooks are built on `feature/complete-phase-7-8` and checked locally; the boxes are ticked once it is merged and the owner has done the console steps. Built:
+Status: the code and runbooks are built on `feature/complete-phase-7-8` and merged into `develop`. `release/1.0.0` was branched from `develop` on 2026-12-02 and deploys to staging. The remaining boxes are ticked once the owner has done the console steps (10.6, `docs/runbooks/domain-and-cloudflare.md`, `docs/runbooks/monitoring.md`) and `deploy-prod.yml` has created `v1.0.0`. Built:
 
 - Cloudflare Web Analytics: the manual snippet (`src/components/layout/cloudflare-analytics.tsx`) at the end of `<body>`, only when `NEXT_PUBLIC_CF_BEACON_TOKEN` is set (production). Edge auto-injection stays off.
 - Smoke test of the public site (`scripts/deploy/smoke.ts public`): probes, the four locales through Cloudflare (`cf-ray`), the enforced CSP and HSTS, no `X-Robots-Tag`, the `www` and `http` redirects, the sitemap, `robots.txt` and `security.txt`. It runs in `build-push-deploy.yml` after production traffic moves and before `deploy-prod.yml` tags the release, so **the domain must be live before the first release**.
@@ -960,14 +960,14 @@ Decisions and deviations (2026-12-02):
 
 ### Phase 8: After launch
 
-- [ ] Project skills in `.claude/skills/`: `verify`, `add-locale-string` and `release` (the last one stops before every Git write).
-- [ ] Mutation testing with StrykerJS on the server-side logic (`src/lib`, the contact feature), weekly in `scheduled.yml`, with a threshold set from the first measurement.
-- [ ] ADRs for the main decisions in `docs/adr/`.
-- [ ] Design comparison against the Stitch reference screens recorded for Phases 4 and 5 (no new screens are generated).
+- [x] Project skills in `.claude/skills/`: `verify`, `add-locale-string` and `release` (the last one stops before every Git write).
+- [x] Mutation testing with StrykerJS on the server-side logic (`src/lib`, the contact feature), weekly in `scheduled.yml`, with a threshold set from the first measurement.
+- [x] ADRs for the main decisions in `docs/adr/`.
+- [x] Design comparison against the Stitch reference screens recorded for Phases 4 and 5 (no new screens are generated).
 
 Decisions taken with the owner (2026-12-02): the newsletter, the sign-up, the blog, the accessibility statement page and the project case studies are not built in v1 (see "Later versions"). Translations: the owner approved the `es`, `pt` and `fr` text without a native review (`messages/REVIEW.md`). The resume language links were built in Phase 5, so "more resume languages" is closed.
 
-Status: built on `feature/complete-phase-7-8` and checked locally; the boxes are ticked once merged.
+Status: done, built on `feature/complete-phase-7-8` and merged into `develop` (PR #9).
 
 - Project skills: `.claude/skills/verify`, `add-locale-string` and `release` (listed in `AGENTS.md`). `release` can only be started by the owner and pre-approves no Git command.
 - Mutation testing: `@stryker-mutator/core` and `@stryker-mutator/vitest-runner` 10.1.1 (Apache-2.0, development only, no install scripts), `stryker.config.json`, `npm run test:mutation`, weekly in `scheduled.yml` with the report as an artifact. The first run scored **87.95%** (992 killed, 136 survived, about 2.5 minutes); the build fails below **85%**. `scripts/deploy` is left out: its `main()` functions are not unit-tested by design (coverage gates `src/` only), so they would only add survivors. Weakest files to improve first: `src/lib/security-headers.ts` (71%), `src/features/contact/email/create-email-sender.ts` (67%) and `build-email.ts` (77%).
@@ -1003,7 +1003,7 @@ Not planned for 1.x. Each item needs its own coding plan, approved Stitch screen
 | The Workload Identity binding is not scoped by GitHub Environment (shared providers, D37)             | Low    | Only deploy jobs get `id-token: write`; environment branch policies and the production reviewer gate them; production has its own deployer that cannot delete.                                                             |
 | Secrets are visible in the Cloud Run configuration, including production                              | Low    | Single-owner project. Production secrets are its own; the gated environments share one gate login, which protects only non-public builds. GitHub injects them at deploy, so anyone who can view the service can read them. |
 | Public repository reveals build output                                                                | Low    | No secrets in images or history. Push protection and gitleaks on. Provenance attestations.                                                                                                                                 |
-| Translation quality (especially French, owner is a beginner)                                          | Medium | Draft by Claude, review by native speakers before launch, recorded in `messages/REVIEW.md`. Content parity tests only check structure.                                                                                     |
+| Translation quality (especially French, owner is a beginner)                                          | Medium | Draft by Claude, approved by the owner without a native review (2026-12-02), recorded in `messages/REVIEW.md`. Content parity tests only check structure.                                                                  |
 | Light-theme focus ring and status colors fail WCAG contrast (see 2.4)                                 | Medium | Fix decided in 2.4, built in Phase 4. The keyboard-walk test and axe in CI catch regressions.                                                                                                                              |
 | Mobile Lighthouse Performance below 95 because of the framework runtime                               | Low    | Performance warns instead of failing; the bundle size check tracks route JS from Phase 1.                                                                                                                                  |
 
