@@ -2,6 +2,7 @@
 
 import { FileText } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+import { useId } from "react";
 
 import { CopyButton } from "@/components/layout/copy-button";
 import { FOCUS_RING } from "@/components/layout/site-links";
@@ -9,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { resumeFileName, resumePath } from "@/features/resume/resume-files";
+import { HTML_LANG, LOCALES } from "@/i18n/routing";
 import { buttonVariants } from "@/lib/button-variants";
 import { cn } from "@/lib/utils";
 
@@ -40,6 +42,46 @@ export function OpenResumeLink({
         {t("openInTab")}
       </a>
     </p>
+  );
+}
+
+/**
+ * Downloads of the resume in the other locales, for visitors who need it in
+ * another language than the page. Each name is written and marked up in its
+ * own language (WCAG 3.1.2, technique H58).
+ */
+export function OtherResumeLanguages(): React.JSX.Element {
+  const t = useTranslations("UI");
+  const locale = useLocale();
+  const labelId = useId();
+  return (
+    <div className="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+      <span id={labelId}>{t("resume.otherLanguages")}</span>
+      <ul
+        aria-labelledby={labelId}
+        className="flex flex-wrap items-center"
+      >
+        {LOCALES.filter((other) => other !== locale).map((other) => (
+          <li
+            key={other}
+            className="not-last:after:mx-1.5 not-last:after:content-['·']"
+          >
+            <a
+              href={resumePath(other)}
+              download={resumeFileName(other)}
+              hrefLang={HTML_LANG[other]}
+              lang={HTML_LANG[other]}
+              className={cn(
+                "rounded-sm font-medium text-foreground underline underline-offset-4",
+                FOCUS_RING
+              )}
+            >
+              {t(`language.${other}`)}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -124,6 +166,7 @@ export function ResumeViewer(): React.JSX.Element {
       </div>
       <footer className="flex flex-col gap-3 border-t border-border p-4 sm:px-5">
         <OpenResumeLink className="hidden sm:flex" />
+        <OtherResumeLanguages />
         <div className="grid grid-cols-2 gap-2 sm:hidden">
           {copy}
           {download}

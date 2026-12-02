@@ -895,8 +895,8 @@ Status: built on `feature/complete-phase-4` and checked locally (`npm run verify
 
 - [x] Real content in `messages/{locale}/content/` for four locales, content accessor and schemas, `messages/REVIEW.md`.
 - [ ] Resume modal and the PDF generation job.
-- [ ] Contact modal, contact service (4.5), Resend adapter with idempotency, Turnstile verifier, rate limit, OpenAPI spec.
-- [ ] Privacy notice page in four locales.
+- [x] Contact modal, contact service (4.5), Resend adapter with idempotency, Turnstile verifier, rate limit, OpenAPI spec.
+- [x] Privacy notice page in four locales.
 
 Done when: the contact end-to-end test passes with fake email, and a real send is verified once in staging.
 
@@ -917,9 +917,9 @@ Status: in progress on `feature/complete-phase-5`. Decisions taken with the owne
 
 ### Phase 6: Hardening
 
-- [ ] Security headers, CSP in report-only, `/api/v1/csp-report`, nonce decision; CSP violation test.
-- [ ] SEO: metadata, `hreflang`, sitemap, robots, Open Graph images, JSON-LD `ProfilePage`; `/.well-known/security.txt`.
-- [ ] Lighthouse budgets on all pages, Error Reporting format, OpenTelemetry to Cloud Trace, CodeQL and Scorecard.
+- [x] Security headers, CSP in report-only, `/api/v1/csp-report`, nonce decision; CSP violation test.
+- [x] SEO: metadata, `hreflang`, sitemap, robots, Open Graph images, JSON-LD `ProfilePage`; `/.well-known/security.txt`.
+- [x] Lighthouse budgets on all pages, Error Reporting format, OpenTelemetry to Cloud Trace, CodeQL and Scorecard.
 
 Done when: Lighthouse meets the blocking budgets on all pages and the headers are verified.
 

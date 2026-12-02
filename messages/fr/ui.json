@@ -110,6 +110,7 @@
     "download": "Télécharger le PDF",
     "fallback": "Vous ne voyez pas l'aperçu ?",
     "openInTab": "Ouvrir le PDF dans un nouvel onglet",
+    "otherLanguages": "Aussi disponible en :",
     "close": "Fermer",
     "error": "Impossible d'afficher l'aperçu.",
     "pdf": {

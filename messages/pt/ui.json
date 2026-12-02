@@ -110,6 +110,7 @@
     "download": "Baixar PDF",
     "fallback": "Não consegue ver a pré-visualização?",
     "openInTab": "Abrir o PDF em uma nova aba",
+    "otherLanguages": "Também disponível em:",
     "close": "Fechar",
     "error": "Não foi possível mostrar a pré-visualização.",
     "pdf": {

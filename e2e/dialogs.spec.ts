@@ -23,6 +23,11 @@ test.describe("resume dialog", () => {
     await expect(
       dialog.getByLabel("Vista previa del currículum")
     ).toHaveAttribute("data", "/api/v1/resume/es");
+    await expect(
+      dialog
+        .getByRole("list", { name: "También disponible en:" })
+        .getByRole("link", { name: "English" })
+    ).toHaveAttribute("href", "/api/v1/resume/en");
     // Close a fully open dialog: on WebKit, Escape during the opening
     // animation can leave the closing animation unfinished.
     await waitForAnimations(dialog);
