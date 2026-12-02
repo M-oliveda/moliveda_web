@@ -27,6 +27,7 @@ test-results/
 blob-report/
 playwright/.cache/
 .lighthouseci/
+.lighthouseci-live/
 reports/
 .stryker-tmp/
 
@@ -46,3 +47,7 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Mutation testing (Stryker)
+.stryker-tmp/
+reports/
