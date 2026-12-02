@@ -96,7 +96,7 @@ jobs:
           build-args: |
             APP_ENV=${{ inputs.deploy_environment }}
             NEXT_PUBLIC_SITE_URL=${{ inputs.deploy_environment == 'production' && vars.NEXT_PUBLIC_SITE_URL || steps.plan.outputs.url }}
-            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
+            NEXT_PUBLIC_TURNSTILE_SITE_KEY=${{ secrets.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
             NEXT_PUBLIC_CF_BEACON_TOKEN=${{ vars.NEXT_PUBLIC_CF_BEACON_TOKEN }}
           cache-from: type=gha,scope=app-${{ inputs.deploy_environment }}
           cache-to: type=gha,mode=max,scope=app-${{ inputs.deploy_environment }}
