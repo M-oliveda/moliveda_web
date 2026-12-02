@@ -17,11 +17,6 @@
           "name": "Python",
           "level": "advanced",
           "icon": "python"
-        },
-        "sql": {
-          "name": "SQL",
-          "level": "advanced",
-          "icon": "database"
         }
       }
     },
@@ -83,15 +78,20 @@
           "level": "advanced",
           "icon": "flask"
         },
+        "sql": {
+          "name": "SQL",
+          "level": "advanced",
+          "icon": "database"
+        },
         "postgresql": {
           "name": "PostgreSQL",
           "level": "advanced",
           "icon": "postgresql"
         },
         "nosql": {
-          "name": "NoSQL",
+          "name": "MongoDB",
           "level": "advanced",
-          "icon": "database"
+          "icon": "mongodb"
         },
         "rest": {
           "name": "RESTful APIs",
@@ -133,9 +133,29 @@
           "level": "advanced",
           "icon": "googleCloud"
         },
+        "terraform": {
+          "name": "Terraform",
+          "level": "intermediate",
+          "icon": "terraform"
+        },
+        "aws": {
+          "name": "AWS",
+          "level": "intermediate",
+          "icon": "workflow"
+        },
         "cicd": {
           "name": "CI/CD",
           "level": "advanced",
+          "icon": "workflow"
+        },
+        "claudeCode": {
+          "name": "Claude Code",
+          "level": "advanced",
+          "icon": "anthropic"
+        },
+        "aiAgents": {
+          "name": "AI Agents",
+          "level": "intermediate",
           "icon": "workflow"
         },
         "jira": {

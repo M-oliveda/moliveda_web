@@ -1,5 +1,6 @@
 import { Database, Webhook, Workflow } from "lucide-react";
 import {
+  siAnthropic,
   siCss,
   siDocker,
   siExpress,
@@ -13,12 +14,14 @@ import {
   siJavascript,
   siJira,
   siLinux,
+  siMongodb,
   siNextdotjs,
   siNodedotjs,
   siPostgresql,
   siPython,
   siReact,
   siTailwindcss,
+  siTerraform,
   siTypescript,
 } from "simple-icons";
 
@@ -51,12 +54,15 @@ const BRAND: Readonly<Record<BrandIcon, SimpleIcon>> = {
   fastapi: siFastapi,
   flask: siFlask,
   postgresql: siPostgresql,
+  mongodb: siMongodb,
   docker: siDocker,
   linux: siLinux,
   git: siGit,
   github: siGithub,
   gitlab: siGitlab,
   googleCloud: siGooglecloud,
+  terraform: siTerraform,
+  anthropic: siAnthropic,
   jira: siJira,
 };
 

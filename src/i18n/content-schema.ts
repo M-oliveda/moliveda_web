@@ -43,12 +43,15 @@ export const BRAND_ICONS = [
   "fastapi",
   "flask",
   "postgresql",
+  "mongodb",
   "docker",
   "linux",
   "git",
   "github",
   "gitlab",
   "googleCloud",
+  "terraform",
+  "anthropic",
   "jira",
 ] as const;
 
