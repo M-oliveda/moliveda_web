@@ -110,6 +110,7 @@
     "download": "Download PDF",
     "fallback": "Can't see the preview?",
     "openInTab": "Open the PDF in a new tab",
+    "otherLanguages": "Also available in:",
     "close": "Close",
     "error": "The preview could not be shown.",
     "pdf": {

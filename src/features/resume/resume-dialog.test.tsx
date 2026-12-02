@@ -54,6 +54,32 @@ describe("ResumeDialog", () => {
     expect(trigger).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("offers the PDF in the other languages", async () => {
+    const user = userEvent.setup();
+    await renderWithIntl(<ResumeDialog />, "es");
+
+    await user.click(screen.getByRole("link", { name: "Descargar CV" }));
+
+    const dialog = await screen.findByRole("dialog");
+    const others = within(dialog).getByRole("list", {
+      name: "También disponible en:",
+    });
+    const links = within(others).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toStrictEqual([
+      "English",
+      "Português",
+      "Français",
+    ]);
+    const portuguese = within(others).getByRole("link", { name: "Português" });
+    expect(portuguese).toHaveAttribute("href", "/api/v1/resume/pt");
+    expect(portuguese).toHaveAttribute(
+      "download",
+      "Mauricio_Oliveda_Resume_pt.pdf"
+    );
+    expect(portuguese).toHaveAttribute("lang", "pt-BR");
+    expect(portuguese).toHaveAttribute("hreflang", "pt-BR");
+  });
+
   it("copies the absolute link of the PDF", async () => {
     const user = userEvent.setup();
     await renderWithIntl(<ResumeDialog />);

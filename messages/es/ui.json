@@ -110,6 +110,7 @@
     "download": "Descargar PDF",
     "fallback": "¿No ves la vista previa?",
     "openInTab": "Abrir el PDF en una pestaña nueva",
+    "otherLanguages": "También disponible en:",
     "close": "Cerrar",
     "error": "No se pudo mostrar la vista previa.",
     "pdf": {
