@@ -33,9 +33,13 @@ const PROVIDER_JSON = JSON.stringify({
   },
   attributeCondition: "assertion.repository_owner == 'M-oliveda'",
 });
-// Matches gcloud subcommands that change something. `services list --enabled` must not match.
+// Matches gcloud subcommands, and Monitoring API calls (`curl <METHOD>`), that change something.
+// `services list --enabled` must not match.
 const MUTATING =
-  /(^| )(create|enable|update|delete|add-iam-policy-binding|remove-iam-policy-binding|set-iam-policy|set-cleanup-policies|delete-cleanup-policies|deploy|replace)( |$)/;
+  /(^| )(create|enable|update|delete|add-iam-policy-binding|remove-iam-policy-binding|set-iam-policy|set-cleanup-policies|delete-cleanup-policies|deploy|replace|POST|PATCH|DELETE)( |$)/;
+const ALERT_EMAIL = "owner-alerts@example.com";
+const READY_MAPPING =
+  "Ready\tTrue\nCertificateProvisioned\tTrue\nDomainRoutable\tTrue\n";
 
 interface IRunResult {
   readonly status: number | null;
@@ -130,6 +134,7 @@ beforeEach(() => {
   log = join(state, "calls.log");
   resetLog();
   chmodSync(join(STUB_DIR, "gcloud"), 0o755);
+  chmodSync(join(STUB_DIR, "curl"), 0o755);
   seedProject();
 });
 
@@ -204,6 +209,9 @@ describe("bootstrap.sh", () => {
     expect(readFileSync(join(state, "role-perms"), "utf8")).not.toContain(
       "run.services.delete"
     );
+    // Production also needs its monitoring and the domain mapping (Phase 7).
+    run("monitoring.sh", [], { ALERT_EMAIL });
+    seed("domain-mapping", READY_MAPPING);
     expect(run("check.sh", ["prod"]).status).toBe(0);
   });
 
@@ -486,5 +494,166 @@ describe("check.sh", () => {
   it("rejects unknown arguments", () => {
     expect(run("check.sh", ["staging"]).status).toBe(2);
     expect(run("check.sh", []).status).toBe(2);
+  });
+});
+
+// One alert policy, created with the owner's notification channel.
+const POLICY_CREATE: unknown = expect.stringMatching(
+  /^monitoring policies create --policy-from-file \S+ --notification-channels projects\/x\/notificationChannels\/1 /
+);
+
+describe("monitoring.sh", () => {
+  it("creates the production monitoring, then a second run changes nothing", () => {
+    const result = run("monitoring.sh", [], { ALERT_EMAIL });
+
+    expect(result.status).toBe(0);
+    expect(result.output).not.toContain(ALERT_EMAIL);
+    expect(mutatingCalls()).toStrictEqual([
+      expect.stringMatching(
+        /^beta monitoring channels create --display-name moliveda-web owner email --type email /
+      ),
+      expect.stringMatching(
+        /^logging metrics create contact_submissions --config-from-file \S+\/monitoring\/log-metric-contact\.json /
+      ),
+      expect.stringContaining(
+        `monitoring uptime create moliveda-web uptime /en v1 --resource-type uptime-url --resource-labels host=moliveda.dev,project_id=${PROD_PROJECT} --protocol https --path /en `
+      ),
+      expect.stringContaining(
+        "monitoring uptime create moliveda-web uptime /ready v1"
+      ),
+      `curl POST https://monitoring.googleapis.com/v3/projects/${PROD_PROJECT}/services?serviceId=moliveda-web`,
+      `curl POST https://monitoring.googleapis.com/v3/projects/${PROD_PROJECT}/services/moliveda-web/serviceLevelObjectives?serviceLevelObjectiveId=availability-v1`,
+      `curl POST https://monitoring.googleapis.com/v3/projects/${PROD_PROJECT}/services/moliveda-web/serviceLevelObjectives?serviceLevelObjectiveId=latency-v1`,
+      ...Array.from({ length: 4 }, () => POLICY_CREATE),
+      expect.stringMatching(
+        /^monitoring dashboards create --config-from-file /
+      ),
+    ]);
+    expect(readFileSync(join(state, "alert-policies"), "utf8")).toContain(
+      "moliveda-web: availability SLO burn v1"
+    );
+
+    resetLog();
+    const again = run("monitoring.sh", []);
+    expect(again.status).toBe(0);
+    expect(mutatingCalls()).toStrictEqual([]);
+  });
+
+  it("needs ALERT_EMAIL only to create the notification channel", () => {
+    const result = run("monitoring.sh", []);
+
+    expect(result.status).toBe(2);
+    expect(result.output).toContain(
+      "set ALERT_EMAIL to create the 'moliveda-web owner email' channel"
+    );
+    expect(mutatingCalls()).toStrictEqual([]);
+  });
+
+  it("only prints the changes with --dry-run", () => {
+    const result = run("monitoring.sh", ["--dry-run"], { ALERT_EMAIL });
+
+    expect(result.status).toBe(0);
+    expect(result.output).toContain(
+      "would  create the email channel moliveda-web owner email"
+    );
+    expect(result.output).toContain(
+      "would  gcloud monitoring uptime create moliveda-web uptime /en v1"
+    );
+    expect(result.output).toContain(
+      `would  POST https://monitoring.googleapis.com/v3/projects/${PROD_PROJECT}/services?serviceId=moliveda-web`
+    );
+    expect(result.output).not.toContain(ALERT_EMAIL);
+    expect(mutatingCalls()).toStrictEqual([]);
+  });
+
+  it("replaces older versions and leaves other resources alone", () => {
+    run("monitoring.sh", [], { ALERT_EMAIL });
+    appendFileSync(
+      join(state, "alert-policies"),
+      "projects/x/alertPolicies/old\tmoliveda-web: site down v0\n" +
+        "projects/x/alertPolicies/other\tAnother project's policy\n"
+    );
+    appendFileSync(
+      join(state, "uptime"),
+      "projects/x/uptimeCheckConfigs/old\tmoliveda-web uptime /en v0\n"
+    );
+    resetLog();
+
+    const result = run("monitoring.sh", []);
+
+    expect(result.status).toBe(0);
+    expect(mutatingCalls()).toStrictEqual([
+      `monitoring uptime delete projects/x/uptimeCheckConfigs/old --project ${PROD_PROJECT} --quiet`,
+      `monitoring policies delete projects/x/alertPolicies/old --project ${PROD_PROJECT} --quiet`,
+    ]);
+    expect(readFileSync(join(state, "alert-policies"), "utf8")).toContain(
+      "Another project's policy"
+    );
+  });
+
+  it("rejects unknown arguments", () => {
+    expect(run("monitoring.sh", ["prod"]).status).toBe(2);
+  });
+});
+
+describe("check.sh in production", () => {
+  function bootstrapped(): void {
+    run("bootstrap.sh", ["prod"]);
+    resetLog();
+  }
+
+  it("reports missing monitoring and a missing domain mapping", () => {
+    bootstrapped();
+
+    const result = run("check.sh", ["prod"]);
+
+    expect(result.status).toBe(1);
+    for (const finding of [
+      "notification channel moliveda-web owner email is missing",
+      "log-based metric contact_submissions is missing",
+      "moliveda-web uptime /en v1 is missing",
+      "Monitoring service moliveda-web is missing",
+      "SLO availability-v1 is missing",
+      "moliveda-web: contact failures v1 is missing",
+      "moliveda-web dashboard v1 is missing",
+      "domain mapping for moliveda.dev is missing",
+    ]) {
+      expect(result.output).toContain(`DRIFT  ${finding}`);
+    }
+    expect(mutatingCalls()).toStrictEqual([]);
+  });
+
+  it("reports a certificate that is not provisioned", () => {
+    bootstrapped();
+    run("monitoring.sh", [], { ALERT_EMAIL });
+    seed("domain-mapping", "Ready\tFalse\nCertificateProvisioned\tUnknown\n");
+
+    const result = run("check.sh", ["prod"]);
+
+    expect(result.status).toBe(1);
+    expect(result.output).toContain(
+      "DRIFT  domain mapping moliveda.dev: CertificateProvisioned is 'Unknown', expected True"
+    );
+    expect(result.output).toContain(
+      "DRIFT  domain mapping moliveda.dev: Ready is 'False', expected True"
+    );
+  });
+
+  it("reports older monitoring versions as drift", () => {
+    bootstrapped();
+    run("monitoring.sh", [], { ALERT_EMAIL });
+    seed("domain-mapping", READY_MAPPING);
+    appendFileSync(
+      join(state, "dashboards"),
+      "projects/x/dashboards/old\tmoliveda-web dashboard v0\n"
+    );
+
+    const result = run("check.sh", ["prod"]);
+
+    expect(result.status).toBe(1);
+    expect(result.output).toContain(
+      "DRIFT  moliveda-web dashboard v0 is an older version"
+    );
+    expect(result.output).toMatch(/Drift: 1 finding/);
   });
 });

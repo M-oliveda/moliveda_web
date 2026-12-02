@@ -4,12 +4,13 @@ import { describe, expect, it, vi } from "vitest";
 import {
   formatResult,
   parseArguments,
+  publicChecks,
   runChecks,
   SmokeConfigError,
   smokeChecks,
 } from "./smoke.ts";
 
-import type { ISmokeOptions } from "./smoke.ts";
+import type { ISmokeCheck, ISmokeOptions } from "./smoke.ts";
 
 const BASE_URL = "https://moliveda-web-123.us-central1.run.app";
 const CREDENTIALS = {
@@ -327,5 +328,155 @@ describe("parseArguments", () => {
     [["production", "https://moliveda.dev"]],
   ])("rejects %j", (args) => {
     expect(() => parseArguments(args)).toThrow(SmokeConfigError);
+  });
+});
+
+const SITE_URL = "https://moliveda.dev";
+
+const PRODUCTION_HEADERS = {
+  "cf-ray": "8f00000000000000-GRU",
+  "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+};
+
+/** The public site as Cloudflare serves it: redirects at the edge, app behind it. */
+function publicSite(url: URL, init: RequestInit): Response {
+  if (url.protocol === "http:") {
+    return new Response(null, {
+      status: 301,
+      headers: { location: `https://${url.host}${url.pathname}` },
+    });
+  }
+  if (url.host === "www.moliveda.dev") {
+    return new Response(null, {
+      status: 301,
+      headers: { location: `${SITE_URL}${url.pathname}${url.search}` },
+    });
+  }
+  if (url.pathname === "/" && header(init, "accept-language") === "en") {
+    return new Response(null, {
+      status: 307,
+      headers: { ...PRODUCTION_HEADERS, location: `${SITE_URL}/en` },
+    });
+  }
+  return new Response(null, { status: 200, headers: PRODUCTION_HEADERS });
+}
+
+function only(name: string): ISmokeCheck {
+  const check = publicChecks(SITE_URL).find((item) => item.name === name);
+  if (check === undefined) {
+    throw new Error(`no check named ${name}`);
+  }
+  return check;
+}
+
+describe("publicChecks", () => {
+  it("covers the probes, every locale, the files and the redirects", () => {
+    expect(
+      publicChecks(SITE_URL).map((check) => [check.path, check.expectStatus])
+    ).toStrictEqual([
+      ["/health", 200],
+      ["/ready", 200],
+      ["/", 307],
+      ["/en", 200],
+      ["/es", 200],
+      ["/pt", 200],
+      ["/fr", 200],
+      ["/en", 200],
+      ["/sitemap.xml", 200],
+      ["/robots.txt", 200],
+      ["/.well-known/security.txt", 200],
+      ["https://www.moliveda.dev/en?smoke=1", 301],
+      ["http://moliveda.dev/en", 301],
+    ]);
+  });
+
+  it("passes against the site behind Cloudflare, sending no secret", async () => {
+    const { fetch, requests } = fakeFetch(publicSite);
+
+    const results = await runChecks(
+      SITE_URL,
+      publicChecks(SITE_URL),
+      options(fetch)
+    );
+
+    expect(results.filter((result) => !result.ok)).toStrictEqual([]);
+    expect(
+      requests.some(
+        (request) => header(request.init, "x-origin-verify") !== undefined
+      )
+    ).toBe(false);
+  });
+
+  it("fails when a response did not cross Cloudflare", async () => {
+    const { fetch } = fakeFetch(() => new Response(null, { status: 200 }));
+
+    const [result] = await runChecks(
+      SITE_URL,
+      [only("/fr is served through Cloudflare")],
+      options(fetch, 1)
+    );
+
+    expect(result?.detail).toBe('header cf-ray lacks ""');
+  });
+
+  it.each(["content-security-policy-report-only", "x-robots-tag"])(
+    "fails when /en sends %s",
+    async (name) => {
+      const { fetch } = fakeFetch(
+        () =>
+          new Response(null, {
+            status: 200,
+            headers: { ...PRODUCTION_HEADERS, [name]: "x" },
+          })
+      );
+
+      const [result] = await runChecks(
+        SITE_URL,
+        [only("/en has the production headers")],
+        options(fetch, 1)
+      );
+
+      expect(result).toMatchObject({
+        ok: false,
+        detail: `unexpected header ${name}`,
+      });
+    }
+  );
+
+  it("fails when www drops the query", async () => {
+    const { fetch } = fakeFetch(
+      () =>
+        new Response(null, {
+          status: 301,
+          headers: { location: `${SITE_URL}/en` },
+        })
+    );
+
+    const [result] = await runChecks(
+      SITE_URL,
+      [only("www redirects to the apex, keeping path and query")],
+      options(fetch, 1)
+    );
+
+    expect(result?.ok).toBe(false);
+  });
+});
+
+describe("parseArguments for the public site", () => {
+  it("accepts the site URL", () => {
+    expect(parseArguments(["public", SITE_URL])).toStrictEqual({
+      mode: "public",
+      baseUrl: SITE_URL,
+    });
+  });
+
+  it.each([
+    "http://moliveda.dev",
+    "https://moliveda.dev/en",
+    "https://localhost",
+    BASE_URL,
+  ])("rejects %s", (url) => {
+    expect(() => parseArguments(["public", url])).toThrow(SmokeConfigError);
   });
 });

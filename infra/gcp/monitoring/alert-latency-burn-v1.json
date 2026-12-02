@@ -1,0 +1,22 @@
+{
+  "displayName": "moliveda-web: latency SLO burn v1",
+  "documentation": {
+    "content": "Too many requests take longer than 500 ms: the latency SLO burns 6 times its sustainable rate over 6 hours. See docs/runbooks/monitoring.md.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Slow burn (6 hours)",
+      "conditionThreshold": {
+        "filter": "select_slo_burn_rate(\"projects/${PROJECT_ID}/services/moliveda-web/serviceLevelObjectives/latency-v1\", \"21600s\")",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 6,
+        "duration": "0s"
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "604800s"
+  }
+}

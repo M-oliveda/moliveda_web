@@ -2,14 +2,16 @@
 
 Idempotent setup and a read-only drift check for the four GCP projects (`MASTERPLAN.md` 10.5). The owner runs these with their own `gcloud` login. CI never runs them, and neither do AI agents (`AGENTS.md`, Mandatory Rule 4), except `check.sh` when the owner asks.
 
-| File                             | Purpose                                                                                                                                                |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `config.sh`                      | Expected values: projects, APIs, account names, the repository name and owner. Names only, no secrets.                                                 |
-| `bootstrap.sh <env>`             | Enables the APIs, creates the runtime account, the production deployer and its role, the image repository with its cleanup policies, and the bindings. |
-| `check.sh <env\|all>`            | Read-only. Compares the live configuration with `config.sh` and exits `1` on drift.                                                                    |
-| `roles/deployer-production.yaml` | The production deployer's custom role. It can deploy and route traffic but never delete the service.                                                   |
-| `cleanup/*.json`                 | Artifact Registry cleanup policies: `non-production.json` (dev, prev, stg) and `production.json`.                                                      |
-| `gcp.test.ts`, `test/gcloud`     | Vitest runs both scripts against a fake `gcloud`. `check.sh` must never call a mutating command.                                                       |
+| File                                      | Purpose                                                                                                                                                 |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `config.sh`                               | Expected values: projects, APIs, account names, the repository name and owner. Names only, no secrets.                                                  |
+| `bootstrap.sh <env>`                      | Enables the APIs, creates the runtime account, the production deployer and its role, the image repository with its cleanup policies, and the bindings.  |
+| `check.sh <env\|all>`                     | Read-only. Compares the live configuration with `config.sh` and exits `1` on drift.                                                                     |
+| `roles/deployer-production.yaml`          | The production deployer's custom role. It can deploy and route traffic but never delete the service.                                                    |
+| `cleanup/*.json`                          | Artifact Registry cleanup policies: `non-production.json` (dev, prev, stg) and `production.json`.                                                       |
+| `monitoring.sh`                           | Production only. Creates the notification channel, uptime checks, log-based metric, SLOs, alert policies and dashboard (`docs/runbooks/monitoring.md`). |
+| `monitoring/*.json`                       | The monitoring definitions, versioned in their display names.                                                                                           |
+| `gcp.test.ts`, `test/gcloud`, `test/curl` | Vitest runs the scripts against a fake `gcloud` and a fake `curl` (the Monitoring API). `check.sh` must never call a mutating command.                  |
 
 Environment keys: `dev`, `prev`, `stg`, `prod` (projects `moliveda-gcloudprojects-<key>`).
 
@@ -36,7 +38,7 @@ The repository's binding is `principalSet://…/workloadIdentityPools/github-poo
 4. **Check.** `infra/gcp/check.sh dev` should end with `No drift`. It also prints the project number, which goes into the `GCP_PROJECT_NUMBER` variable of the matching GitHub Environment.
 5. Repeat for `prev` (needed for previews), then `stg` and `prod` before the first release.
 
-Run `infra/gcp/check.sh all` before each release.
+Run `infra/gcp/check.sh all` before each release. In production it also checks the monitoring and the `moliveda.dev` domain mapping, so after the first production bootstrap it reports them as drift until `docs/runbooks/domain-and-cloudflare.md` and `infra/gcp/monitoring.sh` are done.
 
 ## Cleanup policies
 

@@ -15,8 +15,8 @@ gcloud run services update-traffic moliveda-web --to-revisions <previous-revisio
   --project moliveda-gcloudprojects-prod --region us-central1
 ```
 
-1. Check `https://moliveda.dev` (from Phase 7) and `/ready`.
-2. Purge the Cloudflare cache for the affected pages if they served broken content (Phase 7).
+1. Check `https://moliveda.dev` and `/ready`: `node scripts/deploy/smoke.ts public https://moliveda.dev`.
+2. Purge the Cloudflare cache for the affected pages if they served broken content (Caching, Configuration, Custom Purge).
 3. Ship the fix as a patch release (`MASTERPLAN.md` 10.7). Its deploy pins traffic on the current revision until its own smoke test passes, then routes to latest.
 
 The production deployer can't delete the service (custom role `molivedaWebDeployer`). Deleting it is a manual owner action and isn't part of any rollback.

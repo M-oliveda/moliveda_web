@@ -1,0 +1,13 @@
+{
+  "displayName": "moliveda-web availability 99.5% over 28 days v1",
+  "goal": 0.995,
+  "rollingPeriod": "2419200s",
+  "serviceLevelIndicator": {
+    "requestBased": {
+      "goodTotalRatio": {
+        "badServiceFilter": "metric.type=\"run.googleapis.com/request_count\" resource.type=\"cloud_run_revision\" resource.label.\"service_name\"=\"moliveda-web\" metric.label.\"response_code_class\"=\"5xx\"",
+        "totalServiceFilter": "metric.type=\"run.googleapis.com/request_count\" resource.type=\"cloud_run_revision\" resource.label.\"service_name\"=\"moliveda-web\""
+      }
+    }
+  }
+}

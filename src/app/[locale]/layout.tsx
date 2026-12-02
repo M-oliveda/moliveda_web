@@ -6,6 +6,10 @@ import {
 } from "next-intl/server";
 
 import { spaceGrotesk } from "@/app/fonts";
+import {
+  CloudflareAnalytics,
+  getBeaconToken,
+} from "@/components/layout/cloudflare-analytics";
 import { Providers } from "@/components/layout/providers";
 import { SiteShell } from "@/components/layout/site-shell";
 import { toAppLocale } from "@/i18n/locale-param";
@@ -62,6 +66,7 @@ export default async function LocaleLayout({
             <SiteShell year={year}>{children}</SiteShell>
           </Providers>
         </NextIntlClientProvider>
+        <CloudflareAnalytics token={getBeaconToken()} />
       </body>
     </html>
   );

@@ -1,0 +1,29 @@
+{
+  "displayName": "moliveda-web: contact failures v1",
+  "documentation": {
+    "content": "A contact message could not be sent (Resend failed or Turnstile was unreachable). See docs/runbooks/contact-delivery.md.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "send_failed or turnstile_unavailable",
+      "conditionThreshold": {
+        "filter": "metric.type=\"logging.googleapis.com/user/contact_submissions\" AND resource.type=\"cloud_run_revision\" AND metric.label.\"outcome\"=one_of(\"send_failed\", \"turnstile_unavailable\")",
+        "aggregations": [
+          {
+            "alignmentPeriod": "600s",
+            "perSeriesAligner": "ALIGN_SUM",
+            "crossSeriesReducer": "REDUCE_SUM"
+          }
+        ],
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 0,
+        "duration": "0s"
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "604800s"
+  }
+}

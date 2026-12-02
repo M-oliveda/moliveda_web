@@ -3,21 +3,25 @@
  * without credentials, `/` answers 401 without them and redirects to `/en` with them, `/en`
  * is served, and every response carries `X-Robots-Tag`. Production candidate: the probes
  * answer, `/` answers 403 without the origin header and redirects to `/en` with it, and `/en`
- * is served. The checks through `https://moliveda.dev` are added in Phase 7.
+ * is served. Public site (after production traffic moves): `https://moliveda.dev` answers through
+ * Cloudflare in every locale with the production headers, and the `www` and `http` variants
+ * redirect to it.
  *
- *   node scripts/deploy/smoke.ts <gated|production> <base URL>
+ *   node scripts/deploy/smoke.ts <gated|production|public> <base URL>
  *
  * Credentials and the origin secret come from `process.env` and are never printed.
  */
-export type SmokeMode = "gated" | "production";
+export type SmokeMode = "gated" | "production" | "public";
 
 export interface ISmokeCheck {
   readonly name: string;
   readonly path: string;
   readonly headers: Readonly<Record<string, string>>;
   readonly expectStatus: number;
-  /** Response headers that must contain these values (case-insensitive). */
+  /** Response headers that must be present and contain these values (case-insensitive). */
   readonly expectHeaders?: readonly IExpectedHeader[];
+  /** Response headers that must be missing. */
+  readonly expectAbsentHeaders?: readonly string[];
 }
 
 export interface IExpectedHeader {
@@ -67,8 +71,9 @@ function probes(): ISmokeCheck[] {
   }));
 }
 
+/** Checks of a run.app URL: a gated environment or the production candidate. */
 export function smokeChecks(
-  mode: SmokeMode,
+  mode: Exclude<SmokeMode, "public">,
   secrets: ISmokeSecrets
 ): ISmokeCheck[] {
   if (mode === "gated") {
@@ -133,6 +138,86 @@ export function smokeChecks(
   ];
 }
 
+const LOCALES = ["en", "es", "pt", "fr"] as const;
+
+// Every response that crossed Cloudflare carries a ray id.
+const THROUGH_CLOUDFLARE: IExpectedHeader = { name: "cf-ray", contains: "" };
+
+/**
+ * Checks of the public site through Cloudflare (MASTERPLAN 10.6). They do not
+ * depend on the release, so a page Cloudflare still serves from its cache
+ * passes too. No secret is needed: Cloudflare adds the origin header itself.
+ */
+export function publicChecks(baseUrl: string): ISmokeCheck[] {
+  const site = new URL(baseUrl);
+  const www = new URL(`https://www.${site.host}/en?smoke=1`);
+  const http = new URL(`http://${site.host}/en`);
+  const pages: ISmokeCheck[] = LOCALES.map((locale) => ({
+    name: `/${locale} is served through Cloudflare`,
+    path: `/${locale}`,
+    headers: {},
+    expectStatus: 200,
+    expectHeaders: [THROUGH_CLOUDFLARE],
+  }));
+  const files: ISmokeCheck[] = [
+    "/sitemap.xml",
+    "/robots.txt",
+    "/.well-known/security.txt",
+  ].map((path) => ({
+    name: `${path} is served`,
+    path,
+    headers: {},
+    expectStatus: 200,
+  }));
+  return [
+    ...probes().map((check) => ({
+      ...check,
+      expectHeaders: [THROUGH_CLOUDFLARE],
+    })),
+    {
+      name: "/ redirects to a locale",
+      path: "/",
+      headers: ENGLISH,
+      expectStatus: 307,
+      expectHeaders: [TO_ENGLISH],
+    },
+    ...pages,
+    {
+      name: "/en has the production headers",
+      path: "/en",
+      headers: {},
+      expectStatus: 200,
+      expectHeaders: [
+        { name: "content-security-policy", contains: "frame-ancestors 'none'" },
+        { name: "strict-transport-security", contains: "max-age=" },
+      ],
+      expectAbsentHeaders: [
+        "content-security-policy-report-only",
+        "x-robots-tag",
+      ],
+    },
+    ...files,
+    {
+      name: "www redirects to the apex, keeping path and query",
+      path: www.href,
+      headers: {},
+      expectStatus: 301,
+      expectHeaders: [
+        { name: "location", contains: `https://${site.host}/en?smoke=1` },
+      ],
+    },
+    {
+      name: "http redirects to https",
+      path: http.href,
+      headers: {},
+      expectStatus: 301,
+      expectHeaders: [
+        { name: "location", contains: `https://${site.host}/en` },
+      ],
+    },
+  ];
+}
+
 function evaluate(check: ISmokeCheck, response: Response): ISmokeResult {
   if (response.status !== check.expectStatus) {
     return {
@@ -142,13 +227,18 @@ function evaluate(check: ISmokeCheck, response: Response): ISmokeResult {
     };
   }
   for (const expected of check.expectHeaders ?? []) {
-    const value = response.headers.get(expected.name) ?? "";
-    if (!value.toLowerCase().includes(expected.contains)) {
+    const value = response.headers.get(expected.name);
+    if (!value?.toLowerCase().includes(expected.contains)) {
       return {
         check,
         ok: false,
         detail: `header ${expected.name} lacks "${expected.contains}"`,
       };
+    }
+  }
+  for (const name of check.expectAbsentHeaders ?? []) {
+    if (response.headers.has(name)) {
+      return { check, ok: false, detail: `unexpected header ${name}` };
     }
   }
   return { check, ok: true, detail: `status ${String(response.status)}` };
@@ -202,10 +292,25 @@ export function parseArguments(args: readonly string[]): {
   readonly baseUrl: string;
 } {
   const [mode, baseUrl] = args;
-  if ((mode !== "gated" && mode !== "production") || !baseUrl) {
+  if (
+    (mode !== "gated" && mode !== "production" && mode !== "public") ||
+    !baseUrl
+  ) {
     throw new SmokeConfigError(
-      "usage: node scripts/deploy/smoke.ts <gated|production> <base URL>"
+      "usage: node scripts/deploy/smoke.ts <gated|production|public> <base URL>"
     );
+  }
+  if (mode === "public") {
+    // The public site, never a run.app URL (that one refuses without the origin header).
+    if (
+      !/^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(baseUrl) ||
+      baseUrl.endsWith(".run.app")
+    ) {
+      throw new SmokeConfigError(
+        "the base URL must be the https site URL, without a path"
+      );
+    }
+    return { mode, baseUrl };
   }
   if (!/^https:\/\/[a-z0-9.-]+\.run\.app$/.test(baseUrl)) {
     throw new SmokeConfigError("the base URL must be an https run.app URL");
@@ -215,11 +320,14 @@ export function parseArguments(args: readonly string[]): {
 
 async function main(): Promise<void> {
   const { mode, baseUrl } = parseArguments(process.argv.slice(2));
-  const checks = smokeChecks(mode, {
-    basicAuthUsername: process.env.BASIC_AUTH_USERNAME,
-    basicAuthPassword: process.env.BASIC_AUTH_PASSWORD,
-    originSecret: process.env.ORIGIN_VERIFY_SECRET,
-  });
+  const checks =
+    mode === "public"
+      ? publicChecks(baseUrl)
+      : smokeChecks(mode, {
+          basicAuthUsername: process.env.BASIC_AUTH_USERNAME,
+          basicAuthPassword: process.env.BASIC_AUTH_PASSWORD,
+          originSecret: process.env.ORIGIN_VERIFY_SECRET,
+        });
   const results = await runChecks(baseUrl, checks, {
     fetch,
     attempts: 10,

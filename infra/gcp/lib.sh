@@ -154,3 +154,90 @@ require_identity_names() {
         die "SHARED_DEPLOYER_SA is not set for '$ENV_KEY' (see infra/gcp/config.sh)"
     fi
 }
+
+# ── Monitoring (production, MASTERPLAN 4.10) ─────────────────────────────────────────────────
+
+MONITORING_DIR="$GCP_DIR/monitoring"
+MONITORING_API="https://monitoring.googleapis.com/v3"
+
+# The top-level display name of a monitoring definition file (its first `displayName`).
+display_name_of() {
+    awk -F '"' '/"displayName":/ { print $4; exit }' "$1"
+}
+
+# Expected display names of the files matching <glob> in monitoring/, one per line.
+expected_names() {
+    for file in "$MONITORING_DIR"/$1; do
+        display_name_of "$file"
+    done
+}
+
+# The SLO id of a monitoring/slo-<id>.json file.
+slo_id_of() {
+    basename "$1" .json | sed 's/^slo-//'
+}
+
+# "<id>\t<display name>" lines of the project's alert policies, uptime checks or dashboards.
+alert_policies() {
+    gcloud monitoring policies list --project "$PROJECT_ID" --format='value(name,displayName)'
+}
+uptime_checks() {
+    gcloud monitoring uptime list-configs --project "$PROJECT_ID" --format='value(name,displayName)'
+}
+dashboards() {
+    gcloud monitoring dashboards list --project "$PROJECT_ID" --format='value(name,displayName)'
+}
+
+# True when "<id>\t<name>" <lines> contain the display name <name>.
+has_display_name() {
+    printf '%s\n' "$1" | awk -F '\t' -v name="$2" '$2 == name { found = 1 } END { exit found ? 0 : 1 }'
+}
+
+# "<id>\t<name>" lines whose name starts with <prefix> but is not one of <expected> (one name per
+# line): older versions this repository created. Other resources in the project are ignored.
+stale_resources() {
+    EXPECTED="$2" PREFIX="$3" awk -F '\t' '
+        BEGIN { n = split(ENVIRON["EXPECTED"], names, "\n"); for (i = 1; i <= n; i++) want[names[i]] = 1 }
+        index($2, ENVIRON["PREFIX"]) == 1 && !($2 in want) { print }
+    ' << EOF_LINES
+$1
+EOF_LINES
+}
+
+notification_channel() {
+    gcloud beta monitoring channels list --project "$PROJECT_ID" \
+        --filter "displayName=\"$NOTIFICATION_CHANNEL_NAME\"" --format='value(name)' | head -n 1
+}
+
+contact_metric_exists() {
+    gcloud logging metrics describe "$CONTACT_METRIC" --project "$PROJECT_ID" \
+        --format='value(name)' > /dev/null 2>&1
+}
+
+# Calls the Monitoring API (no gcloud command manages services and SLOs). The token is passed
+# to curl on stdin, never on its command line. Prints the HTTP status only.
+monitoring_api() {
+    method="$1"
+    path="$2"
+    shift 2
+    token="$(gcloud auth print-access-token)"
+    printf 'header = "Authorization: Bearer %s"\n' "$token" |
+        curl --config - --silent --output /dev/null --write-out '%{http_code}' \
+            --request "$method" --header 'Content-Type: application/json' "$@" \
+            "$MONITORING_API/$path"
+}
+
+slo_service_path() {
+    echo "projects/$PROJECT_ID/services/$SLO_SERVICE_ID"
+}
+
+monitoring_resource_exists() {
+    [ "$(monitoring_api GET "$1")" = 200 ]
+}
+
+# "<condition type>\t<status>" lines of the domain mapping, or nothing when it does not exist.
+domain_mapping_conditions() {
+    gcloud beta run domain-mappings describe --domain "$SITE_HOST" --region "$REGION" \
+        --project "$PROJECT_ID" --flatten='status.conditions' \
+        --format='value(status.conditions.type,status.conditions.status)' 2> /dev/null || true
+}

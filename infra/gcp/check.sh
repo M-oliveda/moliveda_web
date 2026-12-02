@@ -6,8 +6,8 @@
 #
 #   infra/gcp/check.sh <dev|prev|stg|prod|all>
 #
-# Exit codes: 0 no drift, 1 drift, 2 usage error. Monitoring and the domain mapping are added
-# in Phase 7, when they exist.
+# Exit codes: 0 no drift, 1 drift, 2 usage error. In production it also checks the monitoring
+# from monitoring.sh and the domain mapping of moliveda.dev (docs/runbooks/domain-and-cloudflare.md).
 
 set -eu
 
@@ -182,6 +182,87 @@ check_deployer_bindings() {
     fi
 }
 
+# Reports missing expected names and stale versions in "<id>\t<name>" <lines>. The loops read
+# here-documents, not pipes, so `drift` counts in this shell.
+check_named() {
+    lines="$1"
+    expected="$2"
+    prefix="$3"
+    while read -r name; do
+        [ -n "$name" ] || continue
+        if has_display_name "$lines" "$name"; then
+            ok "$name"
+        else
+            drift "$name is missing (infra/gcp/monitoring.sh)"
+        fi
+    done << EOF_EXPECTED
+$expected
+EOF_EXPECTED
+    stale="$(stale_resources "$lines" "$expected" "$prefix")"
+    while IFS="$(printf '\t')" read -r _ name; do
+        [ -n "$name" ] || continue
+        drift "$name is an older version (infra/gcp/monitoring.sh replaces it)"
+    done << EOF_STALE
+$stale
+EOF_STALE
+}
+
+check_monitoring() {
+    info "Monitoring"
+    if [ -n "$(notification_channel 2> /dev/null || true)" ]; then
+        ok "notification channel $NOTIFICATION_CHANNEL_NAME"
+    else
+        drift "notification channel $NOTIFICATION_CHANNEL_NAME is missing (infra/gcp/monitoring.sh)"
+    fi
+    if contact_metric_exists; then
+        ok "log-based metric $CONTACT_METRIC"
+    else
+        drift "log-based metric $CONTACT_METRIC is missing (infra/gcp/monitoring.sh)"
+    fi
+
+    expected=""
+    for path in $UPTIME_PATHS; do
+        expected="$expected$(uptime_name "$path")
+"
+    done
+    check_named "$(uptime_checks 2> /dev/null || true)" "$expected" "$UPTIME_PREFIX"
+
+    service="$(slo_service_path)"
+    if monitoring_resource_exists "$service"; then
+        ok "service $SLO_SERVICE_ID"
+    else
+        drift "Monitoring service $SLO_SERVICE_ID is missing (infra/gcp/monitoring.sh)"
+    fi
+    for file in "$MONITORING_DIR"/slo-*.json; do
+        id="$(slo_id_of "$file")"
+        if monitoring_resource_exists "$service/serviceLevelObjectives/$id"; then
+            ok "SLO $id"
+        else
+            drift "SLO $id is missing (infra/gcp/monitoring.sh)"
+        fi
+    done
+
+    check_named "$(alert_policies 2> /dev/null || true)" "$(expected_names 'alert-*.json')" "$ALERT_PREFIX"
+    check_named "$(dashboards 2> /dev/null || true)" "$(expected_names 'dashboard-*.json')" "$DASHBOARD_PREFIX"
+}
+
+check_domain_mapping() {
+    info "Domain mapping"
+    conditions="$(domain_mapping_conditions)"
+    if [ -z "$conditions" ]; then
+        drift "domain mapping for $SITE_HOST is missing (docs/runbooks/domain-and-cloudflare.md)"
+        return
+    fi
+    for condition in Ready CertificateProvisioned; do
+        status="$(printf '%s\n' "$conditions" | awk -F '\t' -v type="$condition" '$1 == type { print $2 }')"
+        if [ "$status" = "True" ]; then
+            ok "domain mapping $SITE_HOST: $condition"
+        else
+            drift "domain mapping $SITE_HOST: $condition is '${status:-unknown}', expected True"
+        fi
+    done
+}
+
 check_environment() {
     ENV_KEY="$1"
     load_environment "$ENV_KEY" || usage
@@ -218,6 +299,10 @@ check_environment() {
     fi
     check_registry_writer
     check_deployer_bindings
+    if [ "$GITHUB_ENVIRONMENT" = "production" ]; then
+        check_monitoring
+        check_domain_mapping
+    fi
 }
 
 [ $# -eq 1 ] || usage

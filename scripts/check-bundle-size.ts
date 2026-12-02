@@ -28,8 +28,9 @@ export interface IBudgetResult {
   readonly ok: boolean;
 }
 
-const SCRIPT_TAG = /<script\b[^>]*>/g;
-const SRC_ATTRIBUTE = /\bsrc="([^"]+)"/;
+// HTML tag and attribute names are case-insensitive (CodeQL js/bad-tag-filter).
+const SCRIPT_TAG = /<script\b[^>]*>/gi;
+const SRC_ATTRIBUTE = /\bsrc="([^"]+)"/i;
 const NOMODULE_ATTRIBUTE = /\bnomodule\b/i;
 
 export function extractScriptSources(html: string): string[] {

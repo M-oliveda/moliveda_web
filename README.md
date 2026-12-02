@@ -2,7 +2,7 @@
 
 Personal portfolio of **Mauricio Oliveda**, a full-stack software developer. The site helps future clients and companies understand his skills, experience and education. It is available in English (default), Spanish, Portuguese and French through path-based locales (`/en`, `/es`, `/pt`, `/fr`), picks the best language from the browser's `Accept-Language` header on the first visit, offers a resume viewer and download in each language, and includes a contact form that delivers email through Resend. It runs on Google Cloud Run behind Cloudflare at [moliveda.dev](https://moliveda.dev).
 
-> **Status:** Phases 1 to 4 are built: the Next.js 16 app with every quality gate, the Docker images, the NGINX basic-auth gate, CI/CD to Cloud Run, the i18n foundation (locale routing, typed messages, structured logging, theme and motion providers), and the Origin UI design system with the site shell and four pages in light and dark themes. The pages show placeholder text until the content arrives in Phase 5. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
+> **Status:** Phases 1 to 6 are built: the Next.js 16 app with every quality gate, the Docker images, the NGINX basic-auth gate, CI/CD to Cloud Run, the i18n foundation, the Origin UI design system with the site shell and pages in light and dark themes, the real content in four languages, the contact and resume dialogs, the privacy notice, and the security, SEO and observability hardening. Phase 7 (production launch at `https://moliveda.dev`) is in progress: the analytics snippet, the public smoke test, the live Lighthouse and certificate checks, production monitoring and the launch runbooks are built, and the Cloudflare and Google Cloud console steps are pending. The architecture, decisions and roadmap are in [`MASTERPLAN.md`](./MASTERPLAN.md).
 
 ## Table of contents
 
@@ -100,23 +100,24 @@ In VS Code, install the recommended extensions (Prettier and markdownlint) when 
 
 ## Scripts
 
-| Command                 | What it does                                                            |
-| ----------------------- | ----------------------------------------------------------------------- |
-| `npm run dev`           | Start the development server                                            |
-| `npm run build`         | Create the production build                                             |
-| `npm run start`         | Serve the production build with the standalone server (as in the image) |
-| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)  |
-| `npm run lint`          | Run `next typegen`, then ESLint on the whole project (zero warnings)    |
-| `npm run format`        | Format all files with Prettier                                          |
-| `npm run format:check`  | Check formatting without writing                                        |
-| `npm run typecheck`     | Run `next typegen && tsc --noEmit`                                      |
-| `npm run check:design`  | Fail on arbitrary colors or `dark:` color prefixes (see `DESIGN.md`)    |
-| `npm run check:bundle`  | Compare each route's gzipped JavaScript with `bundle-budget.json`       |
-| `npm run test`          | Run unit and integration tests once                                     |
-| `npm run test:watch`    | Run tests in watch mode                                                 |
-| `npm run test:coverage` | Run tests and fail below 100% coverage                                  |
-| `npm run test:e2e`      | Run Playwright end-to-end tests against a production build              |
-| `npm run openapi`       | Regenerate `docs/api/openapi.json` from the contact Zod schemas         |
+| Command                 | What it does                                                             |
+| ----------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`           | Start the development server                                             |
+| `npm run build`         | Create the production build                                              |
+| `npm run start`         | Serve the production build with the standalone server (as in the image)  |
+| `npm run verify`        | Run every gate below in order (what CI and the definition of done use)   |
+| `npm run lint`          | Run `next typegen`, then ESLint on the whole project (zero warnings)     |
+| `npm run format`        | Format all files with Prettier                                           |
+| `npm run format:check`  | Check formatting without writing                                         |
+| `npm run typecheck`     | Run `next typegen && tsc --noEmit`                                       |
+| `npm run check:design`  | Fail on arbitrary colors or `dark:` color prefixes (see `DESIGN.md`)     |
+| `npm run check:bundle`  | Compare each route's gzipped JavaScript with `bundle-budget.json`        |
+| `npm run test`          | Run unit and integration tests once                                      |
+| `npm run test:watch`    | Run tests in watch mode                                                  |
+| `npm run test:coverage` | Run tests and fail below 100% coverage                                   |
+| `npm run test:mutation` | Run StrykerJS mutation tests on `src/lib` and the contact feature (slow) |
+| `npm run test:e2e`      | Run Playwright end-to-end tests against a production build               |
+| `npm run openapi`       | Regenerate `docs/api/openapi.json` from the contact Zod schemas          |
 
 Before opening a pull request, run `docker compose exec web npm run verify`.
 
@@ -209,11 +210,11 @@ These environments do **not** use Docker Compose. They run on **Google Cloud Run
 - Images are pushed to an Artifact Registry repository in each environment's own project, under a tag that is unique to each run attempt. Cleanup policies delete old images automatically (newest 1 per image kept outside production, newest 2 in production). Cloud Run pins each revision to the digest the tag resolves to, and the deploy checks that digest against the one it pushed. Production rolls out as a no-traffic candidate revision, is smoke-tested, then receives traffic.
 - Development, preview and staging scale to zero (`min-instances 0`). Production runs with `min-instances 1` so one instance stays online.
 - Every secret, including production runtime secrets, is a GitHub Environment secret. The environments are `develop`, `preview`, `staging` and `production`. Google Secret Manager is not used. The three gated environments share one gate login (owner decision), so rotating it means updating all three.
-- **Releasing:** bump the version on a `release/x.y.z` branch (`npm version x.y.z --no-git-tag-version`), verify it on staging, then merge into `main`. The production workflow deploys, smoke-tests and only then creates the `vX.Y.Z` git tag and GitHub Release. Images carry no version tag.
+- **Releasing:** bump the version on a `release/x.y.z` branch (`npm version x.y.z --no-git-tag-version`), verify it on staging, then merge into `main`. The production workflow deploys, smoke-tests the candidate and then `https://moliveda.dev` through Cloudflare, and only then creates the `vX.Y.Z` git tag and GitHub Release. Images carry no version tag.
 - **Rollback:** send traffic back to the previous Cloud Run revision with `gcloud run services update-traffic`. This works even after the cleanup policies deleted that revision's image, because Cloud Run keeps its own copy. The full commands are in `MASTERPLAN.md` section 10.7 and `docs/runbooks/`.
 - **How a deploy works:** `build-push-deploy.yml` computes names, tags and URLs with `scripts/deploy/deploy-plan.ts`, renders the Cloud Run manifest with `scripts/deploy/render-service.ts` (secrets go into that file only, never onto a command line), applies it with `gcloud run services replace`, checks the revision's image digests with `scripts/deploy/verify-digests.ts`, and runs `scripts/deploy/smoke.ts`. Gated services run the gate on `:8080` in front of the app on `:3000`.
-- **Setup:** the GCP projects are prepared once with `infra/gcp/bootstrap.sh` and checked with the read-only `infra/gcp/check.sh` (see [infra/gcp/README.md](infra/gcp/README.md)). The GitHub variables and secrets, the first deploys and the gate check are in [docs/runbooks/first-deploy.md](docs/runbooks/first-deploy.md).
-- **Runbooks:** [docs/runbooks/](docs/runbooks/README.md) covers rollback, secret rotation and cost.
+- **Setup:** the GCP projects are prepared once with `infra/gcp/bootstrap.sh`, production monitoring with `infra/gcp/monitoring.sh`, and both are checked with the read-only `infra/gcp/check.sh` (see [infra/gcp/README.md](infra/gcp/README.md)). The GitHub variables and secrets, the first deploys and the gate check are in [docs/runbooks/first-deploy.md](docs/runbooks/first-deploy.md).
+- **Runbooks:** [docs/runbooks/](docs/runbooks/README.md) covers the domain and Cloudflare, monitoring, contact delivery, rollback, secret rotation and cost.
 
 `MASTERPLAN.md` sections 10.1 to 10.7 describe the full pipeline, the Cloudflare setup and the GCP bootstrap.
 
@@ -268,12 +269,11 @@ Tracked from the start and updated with every phase:
 
 - In-memory rate limiting is per Cloud Run instance. Cloudflare's edge rate limit and Turnstile are the primary defenses.
 - `NEXT_PUBLIC_*` values are baked into the build, so each environment gets its own image. The production image is built from the same commit, lockfile and base image digests as staging, but it is not the exact image verified there.
-- Cloud Run domain mapping is a Google Preview feature. Cloudflare caches the pages, so most requests never reach it.
+- Cloud Run domain mapping is a Google Preview feature. Cloudflare caches the pages, so most requests never reach it. Its Google-managed certificate must renew while the records are proxied; a weekly check watches it, and the behavior is confirmed after the first renewal.
 - Secrets injected into Cloud Run are visible to anyone with view access to that service, including production. Each environment has its own values. Google Secret Manager is not used.
 - Images are private to each GCP project. Cleanup policies keep only the newest few, so an old build cannot be pulled again; rebuild it from its commit instead.
 - Release tags are created by the production workflow with `GITHUB_TOKEN`, so they are not GPG-signed.
 - The GCP Workload Identity binding is by repository name (`M-oliveda/moliveda_web`), not by numeric id or GitHub Environment, because the providers are shared with the owner's other projects. Renaming the repository needs `infra/gcp/bootstrap.sh` to run again. Only deploy jobs can request a token.
-- The French, Spanish and Portuguese text needs a native-speaker review before launch (status in `messages/REVIEW.md`).
 - The resume PDFs are generated with react-pdf, which does not produce tagged (accessible) PDFs. The HTML pages carry the same content accessibly.
 - The contact form needs JavaScript (Turnstile). Without it, "Contact Me" links to the LinkedIn profile and "Download CV" downloads the PDF directly.
 - The Content Security Policy allows inline scripts (`'unsafe-inline'`) for Next.js' RSC payload and the `next-themes` script that sets the theme before the page paints. Nonces would make every page render per request, which turns off static pages and Cloudflare's cache, so they are not used. Every other directive stays strict.

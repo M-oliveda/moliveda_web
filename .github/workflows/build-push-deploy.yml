@@ -218,6 +218,13 @@ jobs:
         run: |
           gcloud run services update-traffic "$SERVICE" --to-latest \
             --region "$GCP_REGION" --project "$GCP_PROJECT_ID" --quiet
+      # Through Cloudflare (MASTERPLAN 10.6): the domain must be live before the first release.
+      # A failure here stops deploy-prod.yml before the tag; roll back with docs/runbooks/rollback.md.
+      - name: Smoke test the public site
+        if: inputs.deploy_environment == 'production'
+        env:
+          SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+        run: node scripts/deploy/smoke.ts public "$SITE_URL"
 
       - name: Service URL
         env:

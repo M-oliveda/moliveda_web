@@ -180,7 +180,11 @@ A task is done only when all of these hold:
 
 ## AI Skills and Custom Tools
 
-- No project-specific skills yet. Planned (Phase 8): `verify` (runs `npm run verify` in the container and reports each result), `add-locale-string` (adds a key to all four locales and flags French for review), `release` (walks the release steps and stops before every Git write). They will live in `.claude/skills/` and be listed here.
+- Project skills in `.claude/skills/` (Phase 8):
+  - `verify`: runs `npm run verify` (and the Chromium end-to-end projects when UI changed) through Docker Compose and reports each gate. It fixes nothing.
+  - `add-locale-string`: adds or changes a message key in all four locales, keeps `src/i18n/messages.ts` in sync and flags the change in `messages/REVIEW.md`.
+  - `release`: walks the release in `MASTERPLAN.md` 10.7 and stops before every Git write for approval. Only the owner can start it (`/release <x.y.z>`).
+- Mutation testing: `npm run test:mutation` (StrykerJS, `stryker.config.json`) on `src/lib` and `src/features/contact`. Slow; run it through Docker Compose when changing that logic. The weekly run in `scheduled.yml` reports the score.
 - Tool allowlist: read and edit files in this repository, run scripts through Docker Compose, run `scripts/test-gate.sh`, read-only git commands. Everything else (git writes, network deploys, cloud CLIs) needs human approval.
 - **Documentation lookups are mandatory.** Before planning, coding or diagnosing anything that involves a library, framework, CLI, GitHub feature or cloud service (Next.js, GitHub Actions, Cloud Run, Artifact Registry, Cloudflare, Resend and so on), search its **official documentation** for the latest recommendations. Use the documentation MCP tools available in the session first (for example the Context7 MCP server), then the `ctx7` CLI, then the official documentation site. Cite the page each recommendation comes from in the plan or report, and say so when the docs are silent and a conclusion rests on observed behavior instead. Never include repository secrets or personal data in queries.
 - MCP servers: documentation MCP servers (Context7 and official vendor documentation servers) are allowed for the lookups above. Do not connect to other external services that send repository data elsewhere without approval.
