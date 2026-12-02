@@ -1,6 +1,5 @@
 # Weekly checks and housekeeping on main (MASTERPLAN 7 and 10.2). A failure opens an issue,
-# or comments on the open one. Not yet here: Lighthouse against https://moliveda.dev (Phase 7,
-# once the domain is live) and mutation tests (Phase 8).
+# or comments on the open one.
 name: Scheduled
 
 on:
@@ -68,18 +67,79 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # moliveda.dev is excluded until it is live (Phase 7).
       - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: >-
             --no-progress
-            --exclude '^https?://(www\.)?moliveda\.dev'
             --exclude '^https?://(localhost|127\.0\.0\.1)'
             --exclude-path node_modules
             './**/*.md'
           fail: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+  lighthouse-live:
+    name: lighthouse (https://moliveda.dev)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # The same budgets as ci.yml (MASTERPLAN 4.9), measured on the live site through Cloudflare.
+      - run: npx --no-install lhci autorun --config=lighthouserc.live.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: lighthouse-live
+          path: .lighthouseci-live/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  origin-certificate:
+    name: origin certificate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      # The Google-managed certificate behind Cloudflare, which visitors never see (MASTERPLAN 13).
+      # The address is one of the A records Cloud Run lists for the mapping
+      # (`gcloud beta run domain-mappings describe`); update it here if they change.
+      - run: node scripts/deploy/origin-certificate.ts moliveda.dev 216.239.32.21
+
+  mutation:
+    name: mutation tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # StrykerJS on src/lib and src/features/contact (stryker.config.json). Fails below the
+      # `break` threshold, set just under the first measured score (MASTERPLAN Phase 8).
+      - run: npm run test:mutation
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          retention-days: 14
+          if-no-files-found: ignore
 
   stale-previews:
     name: delete stale previews
@@ -128,7 +188,16 @@ jobs:
 
   report:
     name: report failures
-    needs: [e2e-matrix, audit, links, stale-previews]
+    needs:
+      [
+        e2e-matrix,
+        audit,
+        links,
+        lighthouse-live,
+        origin-certificate,
+        mutation,
+        stale-previews,
+      ]
     if: failure()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
