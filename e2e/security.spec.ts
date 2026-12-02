@@ -100,10 +100,22 @@ test("pages carry the security headers", async ({ request }) => {
 // Cloudflare Web Analytics runs only in builds that set
 // NEXT_PUBLIC_CF_BEACON_TOKEN (production). This build has none, so no page
 // may load the beacon or call Cloudflare (unit tests cover the snippet).
+// The host is compared on the parsed URL (CodeQL
+// js/incomplete-url-substring-sanitization).
+const CLOUDFLARE_ANALYTICS_HOST = "cloudflareinsights.com";
+
+function isCloudflareAnalytics(url: string): boolean {
+  const { hostname } = new URL(url);
+  return (
+    hostname === CLOUDFLARE_ANALYTICS_HOST ||
+    hostname.endsWith(`.${CLOUDFLARE_ANALYTICS_HOST}`)
+  );
+}
+
 test("builds without a beacon token load no analytics", async ({ page }) => {
   const analytics: string[] = [];
   page.on("request", (request) => {
-    if (request.url().includes("cloudflareinsights.com")) {
+    if (isCloudflareAnalytics(request.url())) {
       analytics.push(request.url());
     }
   });
