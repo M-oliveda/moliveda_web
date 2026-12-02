@@ -25,6 +25,17 @@ describe("extractScriptSources", () => {
       "/_next/static/chunks/b.js",
     ]);
   });
+
+  it("matches script tags and attributes in any case", () => {
+    const html = [
+      '<SCRIPT SRC="/_next/static/chunks/upper.js"></SCRIPT>',
+      '<Script Src="/_next/static/chunks/mixed.js" NOMODULE></Script>',
+    ].join("");
+
+    expect(extractScriptSources(html)).toStrictEqual([
+      "/_next/static/chunks/upper.js",
+    ]);
+  });
 });
 
 describe("routeFromHtmlPath", () => {
