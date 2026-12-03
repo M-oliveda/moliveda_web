@@ -8,7 +8,7 @@ The app accepts `ORIGIN_VERIFY_SECRET` and, while rotating, `ORIGIN_VERIFY_SECRE
 
 1. In the `production` environment, set `ORIGIN_VERIFY_SECRET_PREVIOUS` to the **current** value and `ORIGIN_VERIFY_SECRET` to a new one (`openssl rand -hex 32`).
 2. Deploy production (a patch release). Both values are now accepted, and the candidate smoke test uses the new one.
-3. Update the Cloudflare Transform Rule that sets `X-Origin-Verify` to the new value (Phase 7, `MASTERPLAN.md` 10.6 step 7).
+3. Update the Cloudflare Transform Rule that sets `X-Origin-Verify` to the new value (`docs/runbooks/domain-and-cloudflare.md`, step 6.3).
 4. Delete `ORIGIN_VERIFY_SECRET_PREVIOUS` and deploy again.
 
 ## Gate credentials (development, preview, staging)
