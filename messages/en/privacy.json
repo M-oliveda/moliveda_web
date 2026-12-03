@@ -1,0 +1,76 @@
+{
+  "eyebrow": "Legal",
+  "title": "Privacy notice",
+  "intro": "How this website handles your data, and the licenses of its code and content.",
+  "updated": "Last updated: {date}",
+  "toc": {
+    "label": "On this page",
+    "data": "Your data",
+    "providers": "Service providers",
+    "rights": "Your rights",
+    "storage": "Cookies and storage",
+    "licensing": "Licensing"
+  },
+  "data": {
+    "controllerTitle": "Who is responsible",
+    "controller": "Mauricio Oliveda, Uruguaiana, Brazil. Contact: by email.",
+    "collectedTitle": "What is collected",
+    "collected": {
+      "form": "Contact form: your name, email address and message, sent only when you press Send.",
+      "security": "Security check: Cloudflare Turnstile checks that the form is used by a person.",
+      "statistics": "Visit statistics: Cloudflare Web Analytics, without cookies and without identifying you.",
+      "logs": "Technical logs: the hosting keeps request records (such as your IP address, the time and the page) to protect the site and fix errors. They never contain your message."
+    },
+    "purposeTitle": "Why and for how long",
+    "purpose": "Your message is used only to reply to you. It is kept as long as the conversation needs it, and at most 6 months."
+  },
+  "providers": {
+    "resend": "Resend",
+    "resendRole": "email delivery",
+    "cloudflare": "Cloudflare",
+    "cloudflareRole": "security check, network and statistics",
+    "google": "Google Cloud",
+    "googleRole": "website hosting and logs",
+    "noSale": "Your data is never sold or used for advertising."
+  },
+  "rights": {
+    "title": "Your rights",
+    "access": "access",
+    "correction": "correction",
+    "deletion": "deletion",
+    "withdrawal": "withdrawal of consent",
+    "sharing": "information about sharing",
+    "law": "Under the LGPD (Brazil) and the GDPR (European Union).",
+    "request": "To use these rights, send an email with the subject “Data request”."
+  },
+  "storage": {
+    "caption": "Cookies and storage used by this website",
+    "name": "Name",
+    "type": "Type",
+    "purpose": "Purpose",
+    "duration": "Duration",
+    "localeType": "Cookie",
+    "localePurpose": "Remembers your language",
+    "localeDuration": "1 year",
+    "themeType": "Local storage",
+    "themePurpose": "Remembers light or dark mode",
+    "themeDuration": "Until you clear it",
+    "turnstileName": "Cloudflare Turnstile",
+    "turnstileType": "Set by Cloudflare",
+    "turnstilePurpose": "Security check in the contact form",
+    "turnstileDuration": "Set by Cloudflare",
+    "none": "No advertising or tracking cookies are used."
+  },
+  "licensing": {
+    "codeTitle": "Code",
+    "code": "The source code is free software under the GNU AGPL-3.0.",
+    "source": "View the source code",
+    "contentTitle": "Content",
+    "content": "The text, photo and resume about Mauricio Oliveda are all rights reserved.",
+    "credits": "Font: Space Grotesk (SIL Open Font License). Icons: Lucide (ISC License) and Simple Icons (CC0). Flags: flag-icons (MIT License)."
+  },
+  "questions": {
+    "title": "Questions about your data?",
+    "description": "Write to me at any time for questions, requests or clarifications."
+  }
+}

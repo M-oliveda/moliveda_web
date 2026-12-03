@@ -1,0 +1,31 @@
+{
+  "displayName": "moliveda-web: availability SLO burn v1",
+  "documentation": {
+    "content": "The availability SLO (99.5% over 28 days) is burning its error budget too fast: 14.4 times the sustainable rate over 1 hour, or 6 times over 6 hours. See docs/runbooks/monitoring.md.",
+    "mimeType": "text/markdown"
+  },
+  "combiner": "OR",
+  "conditions": [
+    {
+      "displayName": "Fast burn (1 hour)",
+      "conditionThreshold": {
+        "filter": "select_slo_burn_rate(\"projects/${PROJECT_ID}/services/moliveda-web/serviceLevelObjectives/availability-v1\", \"3600s\")",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 14.4,
+        "duration": "0s"
+      }
+    },
+    {
+      "displayName": "Slow burn (6 hours)",
+      "conditionThreshold": {
+        "filter": "select_slo_burn_rate(\"projects/${PROJECT_ID}/services/moliveda-web/serviceLevelObjectives/availability-v1\", \"21600s\")",
+        "comparison": "COMPARISON_GT",
+        "thresholdValue": 6,
+        "duration": "0s"
+      }
+    }
+  ],
+  "alertStrategy": {
+    "autoClose": "604800s"
+  }
+}

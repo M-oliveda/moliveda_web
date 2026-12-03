@@ -1,0 +1,24 @@
+{
+  "routes": {
+    "/en": 196608,
+    "/en/experience": 196608,
+    "/en/education": 204800,
+    "/en/skills": 204800,
+    "/en/privacy": 196608,
+    "/es": 196608,
+    "/es/experience": 196608,
+    "/es/education": 204800,
+    "/es/skills": 204800,
+    "/es/privacy": 196608,
+    "/pt": 196608,
+    "/pt/experience": 196608,
+    "/pt/education": 204800,
+    "/pt/skills": 204800,
+    "/pt/privacy": 196608,
+    "/fr": 196608,
+    "/fr/experience": 196608,
+    "/fr/education": 204800,
+    "/fr/skills": 204800,
+    "/fr/privacy": 196608
+  }
+}

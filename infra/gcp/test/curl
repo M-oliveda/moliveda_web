@@ -1,0 +1,50 @@
+#!/bin/sh
+# Fake curl for infra/gcp/gcp.test.ts: the Monitoring API calls of lib.sh (monitoring_api). It
+# keeps one file per created resource in $STUB_STATE/api, prints the HTTP status like
+# `--write-out '%{http_code}'`, and records "curl <METHOD> <URL>" in $STUB_LOG.
+set -eu
+
+S="$STUB_STATE"
+mkdir -p "$S/api"
+
+# The bearer token must come on stdin (--config -), never on the command line.
+config="$(cat)"
+case "$config" in
+    *"Authorization: Bearer "*) ;;
+    *) echo "curl stub: no token on stdin" >&2; exit 6 ;;
+esac
+case "$*" in
+    *Bearer*) echo "curl stub: token on the command line" >&2; exit 6 ;;
+esac
+
+method=GET
+data=""
+url=""
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --request) method="$2"; shift ;;
+        --data) data="${2#@}"; shift ;;
+        --config | --output | --write-out | --header) shift ;;
+        --*) ;;
+        *) url="$1" ;;
+    esac
+    shift
+done
+printf 'curl %s %s\n' "$method" "$url" >> "$STUB_LOG"
+
+path="${url#https://monitoring.googleapis.com/v3/}"
+case "$method" in
+    GET)
+        key="$(printf '%s' "$path" | tr '/' '_')"
+        if [ -f "$S/api/$key" ]; then printf 200; else printf 404; fi
+        ;;
+    POST)
+        # The scripts must fill in the project before sending a definition.
+        if grep -Fq '{PROJECT_ID}' "$data"; then printf 400; exit 0; fi
+        collection="${path%%\?*}"
+        id="${path#*=}"
+        cp "$data" "$S/api/$(printf '%s/%s' "$collection" "$id" | tr '/' '_')"
+        printf 200
+        ;;
+    *) exit 3 ;;
+esac

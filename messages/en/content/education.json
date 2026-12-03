@@ -1,0 +1,50 @@
+{
+  "programs": {
+    "unl": {
+      "title": "University Technician in Management Informatics",
+      "originalTitle": "Tecnicatura Universitaria en Informática de Gestión",
+      "institution": "Universidad Nacional del Litoral",
+      "location": "Santa Fe, Argentina",
+      "start": "2024-02",
+      "end": "2027-07",
+      "status": "inProgress",
+      "description": "A distance-learning university program at the Faculty of Engineering and Water Sciences (FICH), in five four-month terms.",
+      "scope": {
+        "programming": "Programming: algorithms and data types, structured, modular and object-oriented programming, UML.",
+        "web": "Web development: client-server and three-tier architecture, MVC, PHP on Apache, HTML, XML, CSS3, the DOM, JavaScript and jQuery.",
+        "databases": "Databases: data models, SQL, database design, database management systems, transactions.",
+        "systems": "Systems and networks: operating system installation and administration, data communications, network configuration, cloud computing and web hosting.",
+        "security": "Security and legislation: security policies and standards, access testing, defense systems.",
+        "business": "Business and management informatics: economics and business management, management information systems, e-commerce.",
+        "math": "Mathematics and logic: algebra, symbolic logic, Boolean algebra, statistics.",
+        "project": "A final project that brings the whole program together."
+      }
+    },
+    "jala": {
+      "title": "Full-stack JavaScript Bootcamp",
+      "institution": "Jala University & Jalasoft",
+      "location": "Remote (Bolivia)",
+      "start": "2024-02",
+      "end": "2024-06",
+      "status": "completed",
+      "description": "A full-stack bootcamp in Node.js, React and TypeScript."
+    }
+  },
+  "institutions": {
+    "unl": {
+      "name": "Universidad Nacional del Litoral",
+      "detail": "Faculty of Engineering and Water Sciences (FICH), Santa Fe, Argentina",
+      "url": "https://www.fich.unl.edu.ar/"
+    },
+    "jala": {
+      "name": "Jala University & Jalasoft",
+      "detail": "Remote, Bolivia"
+    }
+  },
+  "studies": {
+    "french": {
+      "name": "French",
+      "level": "beginner"
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "skipLink": "Pular para o conteúdo principal",
+  "nav": {
+    "label": "Principal",
+    "about": "Sobre",
+    "experience": "Experiência",
+    "education": "Formação",
+    "skills": "Habilidades"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español",
+    "pt": "Português",
+    "fr": "Français"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema",
+    "toggle": "Alternar entre tema claro e escuro"
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "description": "A página que você procura não existe ou foi movida.",
+    "home": "Ir para a página inicial"
+  },
+  "profile": {
+    "name": "Mauricio Oliveda",
+    "initials": "MO",
+    "photoAlt": "Foto de Mauricio Oliveda",
+    "title": "Desenvolvedor de software profissional",
+    "openToRemote": "Disponível para trabalho remoto",
+    "location": "Uruguaiana, Brasil",
+    "links": "Perfis",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "primaryTrack": "Área principal"
+  },
+  "footer": {
+    "copyright": "© {year} Mauricio Oliveda",
+    "source": "Código-fonte (AGPL-3.0)",
+    "privacy": "Aviso de privacidade"
+  },
+  "pages": {
+    "about": {
+      "eyebrow": "Visão geral do perfil",
+      "title": "Desenvolvedor de software profissional",
+      "summaryTitle": "Sobre",
+      "cta": "Ver experiência",
+      "keySkills": "Habilidades principais"
+    },
+    "experience": {
+      "eyebrow": "Trajetória profissional",
+      "title": "Experiência",
+      "ctaTitle": "Vamos trabalhar juntos",
+      "ctaLink": "Entrar em contato",
+      "technologies": "Tecnologias",
+      "ctaDescription": "Conte-me sobre seu projeto ou sua equipe e eu respondo por e-mail."
+    },
+    "education": {
+      "eyebrow": "Formação e credenciais",
+      "title": "Formação",
+      "programs": "Cursos",
+      "inProgress": "Em andamento",
+      "completed": "Concluído",
+      "originalTitle": "Título original: {title}",
+      "scope": "Escopo acadêmico e áreas de estudo",
+      "institutions": "Instituições",
+      "studies": "Estudos independentes em andamento",
+      "website": "Site oficial: {name}",
+      "ongoing": "Em andamento"
+    },
+    "skills": {
+      "eyebrow": "Principais competências",
+      "title": "Habilidades",
+      "available": "Disponível para novos projetos",
+      "ctaTitle": "Vamos construir algo bom",
+      "groups": "Grupos de habilidades",
+      "all": "Todas"
+    }
+  },
+  "error": {
+    "title": "Algo deu errado",
+    "description": "Não foi possível carregar a página. Tente novamente ou volte mais tarde.",
+    "retry": "Tentar novamente",
+    "reference": "Referência do erro: {digest}"
+  },
+  "levels": {
+    "beginner": "Iniciante",
+    "intermediate": "Intermediário",
+    "advanced": "Avançado",
+    "native": "Nativo"
+  },
+  "dates": {
+    "range": "{start} – {end}",
+    "present": "Atual",
+    "expected": "Previsão: {date}"
+  },
+  "resume": {
+    "trigger": "Baixar CV",
+    "title": "Currículo de Mauricio Oliveda",
+    "description": "Veja o currículo, copie o link ou baixe o PDF.",
+    "fileType": "PDF",
+    "preview": "Pré-visualização do currículo",
+    "copyLink": "Copiar link",
+    "copied": "Link copiado",
+    "copyFailed": "Não foi possível copiar o link. Copie-o da barra de endereços.",
+    "download": "Baixar PDF",
+    "fallback": "Não consegue ver a pré-visualização?",
+    "openInTab": "Abrir o PDF em uma nova aba",
+    "otherLanguages": "Também disponível em:",
+    "close": "Fechar",
+    "error": "Não foi possível mostrar a pré-visualização.",
+    "pdf": {
+      "experience": "Experiência profissional",
+      "education": "Formação",
+      "skills": "Habilidades",
+      "languages": "Idiomas",
+      "level": "{name} ({level})",
+      "label": "{label}: "
+    }
+  },
+  "contact": {
+    "trigger": "Fale comigo",
+    "iconTrigger": "Envie-me uma mensagem",
+    "title": "Olá",
+    "description": "Envie-me uma mensagem e eu responderei por e-mail. Prefere seu próprio app de e-mail? Copie meu endereço.",
+    "emailLabel": "Meu e-mail",
+    "copyEmail": "Copiar e-mail",
+    "emailCopied": "E-mail copiado",
+    "copyFailed": "Não foi possível copiar o e-mail. Selecione-o acima e copie.",
+    "name": "Seu nome",
+    "namePlaceholder": "ex.: Alex Rivera",
+    "email": "Seu e-mail",
+    "emailPlaceholder": "alex@empresa.com",
+    "message": "Mensagem",
+    "messagePlaceholder": "Conte sobre seu projeto, prazos ou dúvida técnica…",
+    "messageHelp": "Pelo menos 10 caracteres.",
+    "website": "Deixe este campo vazio",
+    "verification": "Verificação de segurança",
+    "privacy": "Sua mensagem é tratada conforme o <link>Aviso de privacidade</link>.",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "close": "Fechar",
+    "errors": {
+      "summary": "Revise os campos destacados.",
+      "name": "Digite seu nome em uma única linha (até 100 caracteres).",
+      "email": "Digite um e-mail válido.",
+      "message": "Escreva pelo menos 10 caracteres (até 4.000).",
+      "verification": "Conclua a verificação de segurança e envie de novo.",
+      "rateLimited": "Muitas mensagens da sua conexão. Tente de novo em {minutes, plural, one {# minuto} other {# minutos}}.",
+      "unavailable": "Não foi possível enviar a mensagem agora. Tente em alguns minutos ou copie meu e-mail.",
+      "network": "Parece que você está sem conexão. Verifique sua rede e tente de novo.",
+      "widget": "Não foi possível carregar a verificação de segurança. Copie meu e-mail ou tente mais tarde."
+    },
+    "sent": {
+      "title": "Mensagem enviada",
+      "description": "Obrigado! Vou responder no e-mail que você informou.",
+      "another": "Enviar outra mensagem"
+    }
+  }
+}

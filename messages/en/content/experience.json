@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "smartup": {
+      "role": "Full-stack Developer",
+      "company": "SmartUp",
+      "location": "Remote (Chile)",
+      "start": "2024-11",
+      "end": "2026-04",
+      "highlights": {
+        "platforms": "Built and maintained full-stack web platforms with React, Next.js and Python (Flask), improving interface performance and client load times.",
+        "features": "Designed and shipped client-facing landing pages and core product features, responsive from end to end and following modern UI and UX standards.",
+        "bottlenecks": "Diagnosed and fixed bottlenecks across the frontend, backend services and database layers to improve uptime and stability.",
+        "ai": "Integrated LLM APIs and built automated AI agents into B2B software workflows, reducing repetitive operational work."
+      },
+      "technologies": {
+        "react": "React",
+        "nextjs": "Next.js",
+        "python": "Python",
+        "flask": "Flask",
+        "llm": "LLM APIs"
+      }
+    },
+    "freelance": {
+      "role": "Full-stack Developer",
+      "company": "Freelance",
+      "location": "Remote",
+      "start": "2024-06",
+      "end": "present",
+      "highlights": {
+        "apps": "Built and shipped production web applications for international startups and SMEs, with custom RESTful APIs and PostgreSQL and NoSQL data models.",
+        "delivery": "Delivered resilient frontend interfaces and secure server-side logic on strict deadlines, with automated testing and CI/CD pipelines."
+      },
+      "technologies": {
+        "rest": "RESTful APIs",
+        "postgresql": "PostgreSQL",
+        "nosql": "NoSQL",
+        "testing": "Automated testing",
+        "cicd": "CI/CD"
+      }
+    }
+  }
+}

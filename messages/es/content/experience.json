@@ -1,0 +1,42 @@
+{
+  "entries": {
+    "smartup": {
+      "role": "Desarrollador Full-stack",
+      "company": "SmartUp",
+      "location": "Remoto (Chile)",
+      "start": "2024-11",
+      "end": "2026-04",
+      "highlights": {
+        "platforms": "Desarrollé y mantuve plataformas web full-stack con React, Next.js y Python (Flask), mejorando el rendimiento de la interfaz y los tiempos de carga para los clientes.",
+        "features": "Diseñé y lancé landing pages para clientes y funcionalidades centrales del producto, adaptables de punta a punta y siguiendo estándares modernos de UI y UX.",
+        "bottlenecks": "Diagnostiqué y corregí cuellos de botella en el frontend, los servicios de backend y la base de datos para mejorar la disponibilidad y la estabilidad.",
+        "ai": "Integré APIs de LLM y creé agentes de IA automatizados en flujos de trabajo de software B2B, reduciendo el trabajo operativo repetitivo."
+      },
+      "technologies": {
+        "react": "React",
+        "nextjs": "Next.js",
+        "python": "Python",
+        "flask": "Flask",
+        "llm": "APIs de LLM"
+      }
+    },
+    "freelance": {
+      "role": "Desarrollador Full-stack",
+      "company": "Freelance",
+      "location": "Remoto",
+      "start": "2024-06",
+      "end": "present",
+      "highlights": {
+        "apps": "Desarrollé y lancé aplicaciones web en producción para startups y pymes internacionales, con APIs RESTful a medida y modelos de datos en PostgreSQL y NoSQL.",
+        "delivery": "Entregué interfaces resilientes y lógica de servidor segura con plazos ajustados, incorporando pruebas automatizadas y pipelines de CI/CD."
+      },
+      "technologies": {
+        "rest": "APIs RESTful",
+        "postgresql": "PostgreSQL",
+        "nosql": "NoSQL",
+        "testing": "Pruebas automatizadas",
+        "cicd": "CI/CD"
+      }
+    }
+  }
+}
