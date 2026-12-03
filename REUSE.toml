@@ -16,7 +16,6 @@ path = [
   "messages/*/content/**",
   "public/profile/**",
   "public/cv/**",
-  "public/OlivedaMauricio_Resume.pdf",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Mauricio Oliveda"
