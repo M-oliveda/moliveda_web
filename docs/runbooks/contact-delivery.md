@@ -22,7 +22,7 @@ The log-based metric `contact_submissions` counts them by outcome and the contac
 
 ## Before the first production send
 
-1. In Resend, the domain `moliveda.dev` is **Verified**, with its SPF and DKIM records in Cloudflare as **DNS only** (`docs/runbooks/domain-and-cloudflare.md`, step 7).
+1. In Resend, the domain `moliveda.dev` is **Verified**, with its sending records (the Resend Forge `CNAME send` and the DKIM record) in Cloudflare as **DNS only** (`docs/runbooks/domain-and-cloudflare.md`, step 7).
 2. The `production` GitHub Environment has `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `TURNSTILE_SECRET_KEY` and the Turnstile site key (`README.md`, environment variables). The Turnstile widget lists `moliveda.dev` as a hostname.
 
 ## Production test message
