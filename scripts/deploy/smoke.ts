@@ -5,7 +5,7 @@
  * answer, `/` answers 403 without the origin header and redirects to `/en` with it, and `/en`
  * is served. Public site (after production traffic moves): `https://moliveda.dev` answers through
  * Cloudflare in every locale with the production headers, and the `www` and `http` variants
- * redirect to it.
+ * redirect to it. The candidate and the public site also load every image `/en` shows.
  *
  *   node scripts/deploy/smoke.ts <gated|production|public> <base URL>
  *
@@ -283,6 +283,96 @@ export async function runChecks(
   return results;
 }
 
+/** The page whose images are checked: the default locale's home page. */
+export const IMAGE_PAGE = "/en";
+
+const IMG_TAG = /<img\b[^>]*>/gi;
+const IMG_ATTRIBUTE = /\s(src|srcset)="([^"]*)"/gi;
+
+/**
+ * Same-origin image paths of an HTML page: every `<img>` `src` and each
+ * `srcset` candidate, deduplicated, in page order. External, protocol-relative
+ * and `data:` URLs are left out.
+ */
+export function extractImagePaths(html: string): string[] {
+  const paths = new Set<string>();
+  for (const [tag] of html.matchAll(IMG_TAG)) {
+    for (const [, name, value] of tag.matchAll(IMG_ATTRIBUTE)) {
+      const decoded = (value ?? "").replaceAll("&amp;", "&");
+      const candidates =
+        name?.toLowerCase() === "srcset"
+          ? decoded.split(",").map((entry) => entry.trim().split(/\s+/)[0])
+          : [decoded];
+      for (const candidate of candidates) {
+        if (candidate?.startsWith("/") && !candidate.startsWith("//")) {
+          paths.add(candidate);
+        }
+      }
+    }
+  }
+  return [...paths];
+}
+
+/** One check per image path: served, and served as an image. */
+export function imageChecks(
+  paths: readonly string[],
+  headers: Readonly<Record<string, string>>
+): ISmokeCheck[] {
+  return paths.map((path) => ({
+    name: `${IMAGE_PAGE} image is served`,
+    path,
+    headers,
+    expectStatus: 200,
+    expectHeaders: [{ name: "content-type", contains: "image/" }],
+  }));
+}
+
+/**
+ * Loads `IMAGE_PAGE` (retrying like `runChecks`) and checks every image it
+ * shows. Catches images that only fail in production, such as the Next.js
+ * image optimizer being refused by the origin guard (D34). A page that is not
+ * served or shows no image fails.
+ */
+export async function runPageImageChecks(
+  baseUrl: string,
+  headers: Readonly<Record<string, string>>,
+  options: ISmokeOptions
+): Promise<ISmokeResult[]> {
+  const pageCheck: ISmokeCheck = {
+    name: `${IMAGE_PAGE} lists its images`,
+    path: IMAGE_PAGE,
+    headers,
+    expectStatus: 200,
+  };
+  let html: string | null = null;
+  for (let attempt = 1; attempt <= options.attempts; attempt += 1) {
+    try {
+      const response = await options.fetch(new URL(IMAGE_PAGE, baseUrl), {
+        headers,
+        redirect: "manual",
+        cache: "no-store",
+      });
+      if (response.status === 200) {
+        html = await response.text();
+        break;
+      }
+    } catch {
+      // Retried below, like any other check.
+    }
+    if (attempt < options.attempts) {
+      await options.sleep(options.delayMs);
+    }
+  }
+  if (html === null) {
+    return [{ check: pageCheck, ok: false, detail: "page not served" }];
+  }
+  const paths = extractImagePaths(html);
+  if (paths.length === 0) {
+    return [{ check: pageCheck, ok: false, detail: "no images found" }];
+  }
+  return runChecks(baseUrl, imageChecks(paths, headers), options);
+}
+
 export function formatResult(result: ISmokeResult): string {
   return `${result.ok ? "ok  " : "FAIL"} GET ${result.check.path}: ${result.check.name} (${result.detail})`;
 }
@@ -328,12 +418,23 @@ async function main(): Promise<void> {
           basicAuthPassword: process.env.BASIC_AUTH_PASSWORD,
           originSecret: process.env.ORIGIN_VERIFY_SECRET,
         });
-  const results = await runChecks(baseUrl, checks, {
+  const options: ISmokeOptions = {
     fetch,
     attempts: 10,
     delayMs: 3000,
     sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  });
+  };
+  const results = await runChecks(baseUrl, checks, options);
+  // Gated environments have no origin guard, so only the production candidate
+  // (with the origin header) and the public site check the page's images.
+  if (mode !== "gated") {
+    const originSecret = process.env.ORIGIN_VERIFY_SECRET;
+    const imageHeaders: Record<string, string> =
+      mode === "production" && originSecret
+        ? { "x-origin-verify": originSecret }
+        : {};
+    results.push(...(await runPageImageChecks(baseUrl, imageHeaders, options)));
+  }
   for (const result of results) {
     (result.ok ? console.warn : console.error)(formatResult(result));
   }

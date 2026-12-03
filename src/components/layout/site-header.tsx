@@ -1,9 +1,8 @@
-import { getImageProps } from "next/image";
 import { useTranslations } from "next-intl";
 
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { MainNav } from "@/components/layout/main-nav";
-import { PROFILE_IMAGE_SRC } from "@/components/layout/site-links";
+import { PROFILE_AVATAR } from "@/components/layout/site-links";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ContactDialog } from "@/features/contact/contact-dialog";
@@ -16,25 +15,17 @@ import { ContactDialog } from "@/features/contact/contact-dialog";
  */
 export function SiteHeader(): React.JSX.Element {
   const t = useTranslations("UI.profile");
-  // Optimized 32 px source for the avatar. The photo is decorative here (the
-  // name is next to it); the initials show until it loads or without JS.
-  const {
-    props: { src, srcSet },
-  } = getImageProps({
-    src: PROFILE_IMAGE_SRC,
-    alt: "",
-    width: 32,
-    height: 32,
-  });
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-2 lg:hidden">
           <Avatar>
+            {/* Decorative (the name is next to it); the initials show until it
+                loads or without JS. Pre-sized copies, not the image optimizer. */}
             <AvatarImage
-              src={src}
-              srcSet={srcSet}
+              src={PROFILE_AVATAR.src}
+              srcSet={PROFILE_AVATAR.srcSet}
               alt=""
               className="object-top"
             />

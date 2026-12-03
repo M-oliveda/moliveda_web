@@ -1,12 +1,11 @@
 import { Code, MapPin } from "lucide-react";
-import { getImageProps } from "next/image";
 import { useTranslations } from "next-intl";
 
 import { GitHubIcon, LinkedInIcon } from "@/components/layout/brand-icons";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
-  PROFILE_IMAGE_SRC,
+  PROFILE_AVATAR,
 } from "@/components/layout/site-links";
 import { Badge } from "@/components/ui/badge";
 import { ContactDialog } from "@/features/contact/contact-dialog";
@@ -30,14 +29,6 @@ export function ProfileCard({
 }: ProfileCardProps): React.JSX.Element {
   const t = useTranslations("UI.profile");
   const profile = useProfile();
-  // Optimized 1x/2x sources without the next/image client runtime (about
-  // 5 kB per page); `getImageProps` runs on the server only.
-  const { props: photo } = getImageProps({
-    src: PROFILE_IMAGE_SRC,
-    alt: t("photoAlt"),
-    width: 64,
-    height: 64,
-  });
 
   return (
     <div className={cn("flex flex-col gap-6", className)}>
@@ -46,8 +37,13 @@ export function ProfileCard({
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Portrait photo, cropped square from the top to keep the face. */}
           <picture className="shrink-0">
+            {/* Pre-sized 1x/2x copies, not the image optimizer (site-links). */}
             <img
-              {...photo}
+              src={PROFILE_AVATAR.src}
+              srcSet={PROFILE_AVATAR.srcSet}
+              width={64}
+              height={64}
+              decoding="async"
               alt={t("photoAlt")}
               className="size-16 rounded-xl object-cover object-top shadow-sm"
             />

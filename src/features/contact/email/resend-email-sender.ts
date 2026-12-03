@@ -13,8 +13,17 @@ export const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 /** MASTERPLAN 4.5: 10 s per attempt. */
 export const RESEND_TIMEOUT_MS = 10_000;
 
+/**
+ * Resend rejects requests without a `User-Agent` with `403`, error code
+ * `1010`, before its API answers (resend.com/docs/api-reference/introduction,
+ * "User-Agent"). Direct `fetch` calls must set one.
+ */
+export const RESEND_USER_AGENT = "moliveda-web (+https://moliveda.dev)";
+
 const SENT = z.object({ id: z.string().min(1) });
 const FAILED = z.object({ name: z.string() }).partial();
+// The edge in front of Resend answers in plain text: "error code: 1010".
+const EDGE_ERROR = /error code:\s*(\d+)/i;
 
 export interface IResendOptions {
   readonly apiKey: string;
@@ -62,6 +71,7 @@ export class ResendEmailSender implements IEmailSender {
           Authorization: `Bearer ${this.#apiKey}`,
           "Content-Type": "application/json",
           "Idempotency-Key": idempotencyKey,
+          "User-Agent": RESEND_USER_AGENT,
         },
         body: JSON.stringify({
           from: message.from,
@@ -79,7 +89,8 @@ export class ResendEmailSender implements IEmailSender {
       });
     }
 
-    const body: unknown = await response.json().catch(() => null);
+    const text = await response.text();
+    const body = parseJson(text);
     if (response.ok) {
       const sent = SENT.safeParse(body);
       if (sent.success) {
@@ -89,7 +100,8 @@ export class ResendEmailSender implements IEmailSender {
         status: response.status,
       });
     }
-    const providerCode = FAILED.safeParse(body).data?.name;
+    const providerCode =
+      FAILED.safeParse(body).data?.name ?? edgeErrorCode(text);
     throw new EmailSendError("Resend refused the message", {
       status: response.status,
       ...(providerCode === undefined ? {} : { providerCode }),
@@ -100,4 +112,19 @@ export class ResendEmailSender implements IEmailSender {
 // Network errors have no status; `5xx` may succeed on a second try.
 function isRetryable(error: EmailSendError): boolean {
   return error.status === undefined || error.status >= 500;
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+// A rejection by the edge, not the API, has no JSON `name`; keep its code
+// (`edge_1010`) so the log tells the two apart.
+function edgeErrorCode(text: string): string | undefined {
+  const code = EDGE_ERROR.exec(text)?.[1];
+  return code === undefined ? undefined : `edge_${code}`;
 }
