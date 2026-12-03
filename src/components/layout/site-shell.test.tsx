@@ -5,7 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import {
   GITHUB_URL,
   LINKEDIN_URL,
-  PROFILE_IMAGE_SRC,
+  PROFILE_AVATAR,
   SOURCE_CODE_URL,
 } from "@/components/layout/site-links";
 import { SiteShell } from "@/components/layout/site-shell";
@@ -71,8 +71,8 @@ describe("SiteShell", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the optimized profile photo with its alt text", async () => {
-    await renderWithIntl(
+  it("shows the pre-sized profile photo with its alt text", async () => {
+    const { container } = await renderWithIntl(
       <SiteShell year={2026}>
         <p>Body</p>
       </SiteShell>
@@ -81,9 +81,11 @@ describe("SiteShell", () => {
     const photo = screen.getByRole("img", {
       name: "Photo of Mauricio Oliveda",
     });
-    expect(photo.getAttribute("src")).toContain(
-      `url=${encodeURIComponent(PROFILE_IMAGE_SRC)}`
-    );
+    expect(photo).toHaveAttribute("src", PROFILE_AVATAR.src);
+    expect(photo).toHaveAttribute("srcset", PROFILE_AVATAR.srcSet);
+    // The image optimizer re-fetches its source without the request's
+    // headers, so the production origin guard refuses it (D34).
+    expect(container.innerHTML).not.toContain("/_next/image");
     // The header avatar shows the initials until the photo loads (and
     // without JavaScript); jsdom never loads images.
     expect(screen.getByText("MO")).toBeInTheDocument();

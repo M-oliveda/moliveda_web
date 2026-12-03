@@ -27,6 +27,18 @@ export function getContactEmail(): string {
 export const PROFILE_IMAGE_SRC = "/profile/profile-image.jpeg";
 
 /**
+ * Square avatar copies of the photo, cropped from the top and pre-sized to
+ * 64 and 128 px. The pages use these instead of the Next.js image optimizer:
+ * it fetches the source from the app without the request's headers, so the
+ * production origin guard (D34) answers 403 and the photo never loads.
+ */
+export const PROFILE_AVATAR = {
+  src: "/profile/profile-image-64.jpeg",
+  srcSet:
+    "/profile/profile-image-64.jpeg 1x, /profile/profile-image-128.jpeg 2x",
+} as const;
+
+/**
  * Focus style for links styled by hand: the ring at full opacity on a gap in
  * the page color, so it reaches 3:1 on any surface (MASTERPLAN 2.4).
  */
