@@ -11,6 +11,7 @@ import { EmailSendError } from "@/features/contact/email/email-sender";
 import { FakeEmailSender } from "@/features/contact/email/fake-email-sender";
 import {
   RESEND_EMAILS_URL,
+  RESEND_USER_AGENT,
   ResendEmailSender,
 } from "@/features/contact/email/resend-email-sender";
 import { server, setupMswServer } from "@/test/msw";
@@ -66,6 +67,8 @@ describe("ResendEmailSender", () => {
     const request = seen[0]!;
     expect(request.headers.get("authorization")).toBe("Bearer re_key");
     expect(request.headers.get("idempotency-key")).toBe("submission-1");
+    // Without it Resend's edge answers 403, error code 1010.
+    expect(request.headers.get("user-agent")).toBe(RESEND_USER_AGENT);
     expect(await request.json()).toEqual({
       from: MESSAGE.from,
       to: ["owner@example.com"],
@@ -152,7 +155,27 @@ describe("ResendEmailSender", () => {
     const error = (await new ResendEmailSender({ apiKey: "re_key" })
       .send(MESSAGE, "k")
       .catch((caught: unknown) => caught)) as EmailSendError;
+    expect(error).toBeInstanceOf(EmailSendError);
+    expect(error.status).toBe(400);
     expect(error.providerCode).toBeUndefined();
+  });
+
+  it("keeps the code of a plain-text rejection by Resend's edge", async () => {
+    let calls = 0;
+    server.use(
+      http.post(RESEND_EMAILS_URL, () => {
+        calls += 1;
+        return new HttpResponse("error code: 1010", { status: 403 });
+      })
+    );
+
+    const error = (await new ResendEmailSender({ apiKey: "re_key" })
+      .send(MESSAGE, "k")
+      .catch((caught: unknown) => caught)) as EmailSendError;
+
+    expect(calls).toBe(1);
+    expect(error.status).toBe(403);
+    expect(error.providerCode).toBe("edge_1010");
   });
 
   it("gives up after its timeout", async () => {
