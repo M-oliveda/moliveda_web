@@ -288,7 +288,13 @@ describe("handleContact", () => {
     turnstileAnswers(TURNSTILE_OK);
     server.use(
       http.post(RESEND_EMAILS_URL, () =>
-        HttpResponse.json({ name: "validation_error" }, { status: 422 })
+        HttpResponse.json(
+          {
+            name: "validation_error",
+            message: "Invalid `to` field: owner@example.com",
+          },
+          { status: 422 }
+        )
       )
     );
 
@@ -301,7 +307,11 @@ describe("handleContact", () => {
     });
     expect(
       lines.find((line) => line.contactOutcome === "send_failed")
-    ).toMatchObject({ providerStatus: 422, providerCode: "validation_error" });
+    ).toMatchObject({
+      providerStatus: 422,
+      providerCode: "validation_error",
+      providerMessage: "Invalid `to` field: <email>",
+    });
   });
 
   it("logs a sender failure that is not a provider error", async () => {

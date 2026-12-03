@@ -23,12 +23,19 @@ export class EmailSendError extends Error {
   readonly status: number | undefined;
   /** The provider's error name (for example `validation_error`), when given. */
   readonly providerCode: string | undefined;
+  /**
+   * The provider's error text with email addresses removed, when given. It
+   * names the cause when there is no code (for example a key that may not
+   * send from the domain).
+   */
+  readonly providerMessage: string | undefined;
 
   constructor(
     message: string,
     details: {
       readonly status?: number;
       readonly providerCode?: string;
+      readonly providerMessage?: string;
       readonly cause?: unknown;
     } = {}
   ) {
@@ -36,5 +43,6 @@ export class EmailSendError extends Error {
     this.name = "EmailSendError";
     this.status = details.status;
     this.providerCode = details.providerCode;
+    this.providerMessage = details.providerMessage;
   }
 }

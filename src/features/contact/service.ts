@@ -219,7 +219,11 @@ export async function handleContact(
         contactOutcome: "send_failed",
         err: toLoggableError(error),
         ...(error instanceof EmailSendError
-          ? { providerStatus: error.status, providerCode: error.providerCode }
+          ? {
+              providerStatus: error.status,
+              providerCode: error.providerCode,
+              providerMessage: error.providerMessage,
+            }
           : {}),
         ...sizes,
       },

@@ -10,9 +10,11 @@ import { createEmailSender } from "@/features/contact/email/create-email-sender"
 import { EmailSendError } from "@/features/contact/email/email-sender";
 import { FakeEmailSender } from "@/features/contact/email/fake-email-sender";
 import {
+  PROVIDER_MESSAGE_MAX_LENGTH,
   RESEND_EMAILS_URL,
   RESEND_USER_AGENT,
   ResendEmailSender,
+  sanitizeProviderMessage,
 } from "@/features/contact/email/resend-email-sender";
 import { server, setupMswServer } from "@/test/msw";
 
@@ -178,6 +180,53 @@ describe("ResendEmailSender", () => {
     expect(error.providerCode).toBe("edge_1010");
   });
 
+  it("keeps the message of a refusal without a name", async () => {
+    let calls = 0;
+    server.use(
+      http.post(RESEND_EMAILS_URL, () => {
+        calls += 1;
+        // The body production got from a key limited to another domain.
+        return HttpResponse.json(
+          {
+            statusCode: 403,
+            message:
+              "This API key is not authorized to send emails from moliveda.dev",
+          },
+          { status: 403 }
+        );
+      })
+    );
+
+    const error = (await new ResendEmailSender({ apiKey: "re_key" })
+      .send(MESSAGE, "k")
+      .catch((caught: unknown) => caught)) as EmailSendError;
+
+    expect(calls).toBe(1);
+    expect(error.status).toBe(403);
+    expect(error.providerCode).toBeUndefined();
+    expect(error.providerMessage).toBe(
+      "This API key is not authorized to send emails from moliveda.dev"
+    );
+  });
+
+  it("keeps the name when the message is malformed", async () => {
+    server.use(
+      http.post(RESEND_EMAILS_URL, () =>
+        HttpResponse.json(
+          { name: "validation_error", message: 42 },
+          { status: 422 }
+        )
+      )
+    );
+
+    const error = (await new ResendEmailSender({ apiKey: "re_key" })
+      .send(MESSAGE, "k")
+      .catch((caught: unknown) => caught)) as EmailSendError;
+
+    expect(error.providerCode).toBe("validation_error");
+    expect(error.providerMessage).toBeUndefined();
+  });
+
   it("gives up after its timeout", async () => {
     server.use(
       http.post(RESEND_EMAILS_URL, async () => {
@@ -192,6 +241,26 @@ describe("ResendEmailSender", () => {
         "k"
       )
     ).rejects.toThrow("Resend could not be reached");
+  });
+});
+
+describe("sanitizeProviderMessage", () => {
+  it("removes addresses and collapses whitespace", () => {
+    expect(
+      sanitizeProviderMessage(
+        "You can only send testing emails to your own email address (owner@example.com).\n  Verify a domain."
+      )
+    ).toBe(
+      "You can only send testing emails to your own email address (<email>). Verify a domain."
+    );
+  });
+
+  it("cuts long text and drops empty text", () => {
+    expect(sanitizeProviderMessage("x".repeat(500))).toHaveLength(
+      PROVIDER_MESSAGE_MAX_LENGTH
+    );
+    expect(sanitizeProviderMessage("  \n ")).toBeUndefined();
+    expect(sanitizeProviderMessage(undefined)).toBeUndefined();
   });
 });
 
