@@ -2,10 +2,14 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  extractImagePaths,
   formatResult,
+  IMAGE_PAGE,
+  imageChecks,
   parseArguments,
   publicChecks,
   runChecks,
+  runPageImageChecks,
   SmokeConfigError,
   smokeChecks,
 } from "./smoke.ts";
@@ -478,5 +482,159 @@ describe("parseArguments for the public site", () => {
     BASE_URL,
   ])("rejects %s", (url) => {
     expect(() => parseArguments(["public", url])).toThrow(SmokeConfigError);
+  });
+});
+
+describe("extractImagePaths", () => {
+  it("collects same-origin src and srcset paths once, in page order", () => {
+    const html = [
+      '<picture><img alt="Photo" src="/profile/a-64.jpeg"',
+      ' srcset="/profile/a-64.jpeg 1x, /profile/a-128.jpeg 2x"></picture>',
+      '<IMG SRC="/_next/image?url=%2Fp.jpeg&amp;w=64&amp;q=75">',
+      '<img src="https://example.com/x.png"><img src="//cdn.test/y.png">',
+      '<img src="data:image/png;base64,AAAA"><img alt="no source">',
+    ].join("");
+
+    expect(extractImagePaths(html)).toStrictEqual([
+      "/profile/a-64.jpeg",
+      "/profile/a-128.jpeg",
+      "/_next/image?url=%2Fp.jpeg&w=64&q=75",
+    ]);
+  });
+
+  it("returns nothing for a page without images", () => {
+    expect(extractImagePaths("<main><p>Text</p></main>")).toStrictEqual([]);
+  });
+});
+
+describe("imageChecks", () => {
+  it("expects each image to be served as an image, with the given headers", () => {
+    const headers = { "x-origin-verify": ORIGIN_SECRET };
+
+    expect(imageChecks(["/a.jpeg"], headers)).toStrictEqual([
+      {
+        name: `${IMAGE_PAGE} image is served`,
+        path: "/a.jpeg",
+        headers,
+        expectStatus: 200,
+        expectHeaders: [{ name: "content-type", contains: "image/" }],
+      },
+    ]);
+  });
+});
+
+describe("runPageImageChecks", () => {
+  const PAGE =
+    '<img src="/profile/a-64.jpeg" srcset="/profile/a-64.jpeg 1x, /profile/a-128.jpeg 2x">';
+
+  /** The production app: the page and its images behind the origin guard. */
+  function imageApp(images: Record<string, Response>) {
+    return (url: URL, init: RequestInit): Response => {
+      if (header(init, "x-origin-verify") !== ORIGIN_SECRET) {
+        return new Response(null, { status: 403 });
+      }
+      if (url.pathname === IMAGE_PAGE) {
+        return new Response(PAGE, { status: 200 });
+      }
+      return images[url.pathname] ?? new Response(null, { status: 404 });
+    };
+  }
+
+  const jpeg = (): Response =>
+    new Response("x", {
+      status: 200,
+      headers: { "content-type": "image/jpeg" },
+    });
+  const headers = { "x-origin-verify": ORIGIN_SECRET };
+
+  it("passes when every image on the page is served as an image", async () => {
+    const { fetch: fetchImpl, requests } = fakeFetch(
+      imageApp({ "/profile/a-64.jpeg": jpeg(), "/profile/a-128.jpeg": jpeg() })
+    );
+
+    const results = await runPageImageChecks(
+      BASE_URL,
+      headers,
+      options(fetchImpl)
+    );
+
+    expect(results.map((result) => [result.check.path, result.ok])).toEqual([
+      ["/profile/a-64.jpeg", true],
+      ["/profile/a-128.jpeg", true],
+    ]);
+    expect(requests.every((r) => header(r.init, "x-origin-verify"))).toBe(true);
+  });
+
+  it("fails an image the app refuses or serves as something else", async () => {
+    const { fetch: fetchImpl } = fakeFetch(
+      imageApp({
+        "/profile/a-64.jpeg": new Response("", {
+          status: 200,
+          headers: { "content-type": "text/html" },
+        }),
+      })
+    );
+
+    const results = await runPageImageChecks(
+      BASE_URL,
+      headers,
+      options(fetchImpl, 1)
+    );
+
+    expect(results.map((result) => result.detail)).toEqual([
+      'header content-type lacks "image/"',
+      "status 404, expected 200",
+    ]);
+  });
+
+  it("fails when the page is never served, after retrying", async () => {
+    const { fetch: fetchImpl, requests } = fakeFetch(imageApp({}));
+    const opts = options(fetchImpl, 3);
+
+    const results = await runPageImageChecks(BASE_URL, {}, opts);
+
+    expect(results).toHaveLength(1);
+    expect(results[0]?.ok).toBe(false);
+    expect(results[0]?.detail).toBe("page not served");
+    expect(requests).toHaveLength(3);
+    expect(opts.sleep).toHaveBeenCalledTimes(2);
+  });
+
+  it("retries a page request that throws", async () => {
+    let calls = 0;
+    const flaky = (url: URL, init: RequestInit): Response => {
+      calls += 1;
+      if (calls === 1) {
+        throw new TypeError("fetch failed");
+      }
+      return imageApp({
+        "/profile/a-64.jpeg": jpeg(),
+        "/profile/a-128.jpeg": jpeg(),
+      })(url, init);
+    };
+    const fetchImpl = (input: string | URL | Request, init: RequestInit = {}) =>
+      Promise.resolve().then(() =>
+        flaky(new URL(input instanceof Request ? input.url : input), init)
+      );
+
+    const results = await runPageImageChecks(
+      BASE_URL,
+      headers,
+      options(fetchImpl)
+    );
+
+    expect(results.every((result) => result.ok)).toBe(true);
+  });
+
+  it("fails a page that shows no image", async () => {
+    const { fetch: fetchImpl } = fakeFetch(
+      () => new Response("<main></main>", { status: 200 })
+    );
+
+    const results = await runPageImageChecks(BASE_URL, {}, options(fetchImpl));
+
+    expect(results.map((result) => [result.ok, result.detail])).toEqual([
+      [false, "no images found"],
+    ]);
   });
 });
