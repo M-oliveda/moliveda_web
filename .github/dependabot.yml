@@ -10,7 +10,22 @@ updates:
       - dependencies
     commit-message:
       prefix: ":arrow_up:"
+    ignore:
+      # typescript-eslint (also used by eslint-config-next) caps its typescript
+      # peer below 7, so a TypeScript major breaks `npm ci`. Remove this rule
+      # once typescript-eslint supports the next major.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
+      # OpenTelemetry JS releases in lockstep (the api, the 2.x/3.x stable
+      # packages and the 0.x experimental ones pin each other through peer
+      # ranges), so every update type moves together. Dependabot assigns an
+      # update to the first group it matches, so this group must stay above
+      # npm-minor-and-patch.
+      opentelemetry:
+        patterns:
+          - "@opentelemetry/*"
       # Majors arrive one by one so each can be reviewed; the rest are grouped.
       npm-minor-and-patch:
         update-types:
