@@ -11,6 +11,25 @@ The app accepts `ORIGIN_VERIFY_SECRET` and, while rotating, `ORIGIN_VERIFY_SECRE
 3. Update the Cloudflare Transform Rule that sets `X-Origin-Verify` to the new value (`docs/runbooks/domain-and-cloudflare.md`, step 6.3).
 4. Delete `ORIGIN_VERIFY_SECRET_PREVIOUS` and deploy again.
 
+## Resend API key (production)
+
+The key needs **Sending access** limited to the domain `moliveda.dev`. A key limited to another domain gets `403 This API key is not authorized to send emails from moliveda.dev` (`docs/runbooks/contact-delivery.md`).
+
+1. In Resend, API Keys, create a key named `moliveda-web-production` with Sending access and the domain `moliveda.dev`.
+2. Test it before deploying. The key is read without echo, so it stays out of the shell history:
+
+   ```bash
+   read -rs RESEND_API_KEY && export RESEND_API_KEY
+   CONTACT_TO_EMAIL=<owner inbox> node scripts/contact-check.ts --send
+   unset RESEND_API_KEY
+   ```
+
+   `resend test email` must pass and the message must arrive.
+
+3. Set it with `gh secret set RESEND_API_KEY --env production` and deploy production (a patch release).
+4. Send a message from the site and check the `contactOutcome="sent"` log (`docs/runbooks/contact-delivery.md`, "Production test message").
+5. Revoke the old key in Resend.
+
 ## Gate credentials (development, preview, staging)
 
 1. Set new `BASIC_AUTH_USERNAME` and `BASIC_AUTH_PASSWORD`. All three gated environments share one login, so update `develop`, `preview` and `staging` together (the loop in `first-deploy.md`).
