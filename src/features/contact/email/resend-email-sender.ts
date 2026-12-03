@@ -21,9 +21,21 @@ export const RESEND_TIMEOUT_MS = 10_000;
 export const RESEND_USER_AGENT = "moliveda-web (+https://moliveda.dev)";
 
 const SENT = z.object({ id: z.string().min(1) });
-const FAILED = z.object({ name: z.string() }).partial();
+// Resend's errors are `{ name, message }`, but some answers (a key that may
+// not send from the domain, 403) carry only `message`
+// (resend.com/docs/api-reference/errors). Each field is read on its own, so
+// a malformed one does not hide the other.
+const FAILED = z.object({
+  name: z.string().optional().catch(undefined),
+  message: z.string().optional().catch(undefined),
+});
 // The edge in front of Resend answers in plain text: "error code: 1010".
 const EDGE_ERROR = /error code:\s*(\d+)/i;
+// Resend may quote an address in its message; logs never hold one.
+const EMAIL_ADDRESS = /[^\s@<>()"'`]+@[^\s@<>()"'`]+/g;
+
+/** Longest provider message kept, so a long answer cannot flood a log line. */
+export const PROVIDER_MESSAGE_MAX_LENGTH = 200;
 
 export interface IResendOptions {
   readonly apiKey: string;
@@ -100,11 +112,13 @@ export class ResendEmailSender implements IEmailSender {
         status: response.status,
       });
     }
-    const providerCode =
-      FAILED.safeParse(body).data?.name ?? edgeErrorCode(text);
+    const failed = FAILED.safeParse(body).data;
+    const providerCode = failed?.name ?? edgeErrorCode(text);
+    const providerMessage = sanitizeProviderMessage(failed?.message);
     throw new EmailSendError("Resend refused the message", {
       status: response.status,
       ...(providerCode === undefined ? {} : { providerCode }),
+      ...(providerMessage === undefined ? {} : { providerMessage }),
     });
   }
 }
@@ -127,4 +141,19 @@ function parseJson(text: string): unknown {
 function edgeErrorCode(text: string): string | undefined {
   const code = EDGE_ERROR.exec(text)?.[1];
   return code === undefined ? undefined : `edge_${code}`;
+}
+
+/**
+ * Makes a provider's error text safe to log: email addresses become
+ * `<email>`, whitespace collapses and the text is cut to
+ * `PROVIDER_MESSAGE_MAX_LENGTH`. Empty text gives `undefined`.
+ */
+export function sanitizeProviderMessage(
+  message: string | undefined
+): string | undefined {
+  const clean = message
+    ?.replace(EMAIL_ADDRESS, "<email>")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean ? clean.slice(0, PROVIDER_MESSAGE_MAX_LENGTH) : undefined;
 }

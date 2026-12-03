@@ -191,6 +191,8 @@ docker build --target gate -t moliveda-web-gate:local .
 scripts/test-gate.sh    # builds the gate and checks 25 behaviors against a stub upstream
 ```
 
+To check contact delivery against the live site (probes, the contact route and Resend; `--send` sends one real email), run `node scripts/contact-check.ts [--send]` on the host. See `docs/runbooks/contact-delivery.md`.
+
 `NEXT_PUBLIC_*` values are inlined at build time, so they are passed as build arguments. Server secrets and the gate credentials are never build arguments. They are passed at runtime.
 
 ### 4. Development, staging and production
